@@ -15,6 +15,7 @@ See what's due, who owes you what, and what you can actually spend before payday
 - **No sign-up, no servers.** Your bills never leave your phone. There's nothing to hack and nothing to sell.
 - **Works offline.** Once it's open, it loads with no signal, like a normal app.
 - **Built for sharing a home.** Split any bill with a partner or housemates, equally or by %, and send each person a tidy list of what they owe.
+- **However your household pays.** Bills from your account, from a joint account, or from someone else's account: Tally tracks who still needs to pay in.
 - **Follows your pay cycle, not the calendar.** Everything runs from payday to payday and clears itself when you're paid.
 
 ## Get started (2 minutes)
@@ -23,8 +24,9 @@ See what's due, who owes you what, and what you can actually spend before payday
 2. Install it:
    - **iPhone:** in Safari tap **Share → Add to Home Screen**.
    - **Android:** in Chrome tap **⋮ → Install app**.
-3. Open it from your Home Screen. Enter your name, take-home pay and payday, then tap **Start fresh**. Or tap **Try it with example bills** to look around first.
-4. A **Getting started** checklist guides you through adding bills and people, entering your balance and saving a backup.
+   Tally shows these steps on its first screen too, matched to your phone.
+3. Enter your name, take-home pay, payday, currency, where you live and how your bills are paid, then tap **Start fresh**. Or tap **Try it with example bills** to look around first.
+4. A **Getting started** checklist walks you through the rest and disappears once you're set up.
 
 ## What it does
 
@@ -32,7 +34,7 @@ See what's due, who owes you what, and what you can actually spend before payday
 |---|---|
 | **Now** | **Free to spend**, including money people still owe you, with a reminder of when it lands · paid/left progress · **Big bill days**, picked automatically from your heaviest days · a to-pay list by date: tick, **Tick all**, **Skip**, **Undo** · weekend & bank-holiday warnings |
 | **Bills** | A compact list (search, sort by date, amount or A–Z); tap any bill to open it and edit amount, day, who it's split with, category, note, **paid by** (direct debit, manual, PayPal, cash, other), **custom split %**, **repeats** (monthly, quarterly, yearly…), **one-off** (this cycle only), **set aside** |
-| **People** | Any number of housemates · each one's payday (last Friday of the month or a set day) · log what they've sent · their shared-bills table · **Share** sends them only their part · optional UK take-home estimate |
+| **People** | **How are the bills paid?** From my account / a joint account / someone else's account · any number of housemates · each one's payday (last Friday of the month or a set day) · log what they've sent · their shared-bills table · **Share** sends them only their part · optional UK take-home estimate |
 | **Summary** | Your take-home, your share, what's left · **who pays what** · **where it goes** by category |
 | **Settings** ⚙ | Currency (14 options) · UK bank holidays (England & Wales, Scotland, Northern Ireland, or weekends only) · dark/light/auto theme · **Export / Import backup** · **Export CSV** for spreadsheets · built-in help |
 
@@ -55,7 +57,7 @@ There's no build step. It's plain HTML, CSS and JavaScript in `index.html`. Afte
 ## Good to know
 
 - Built for people paid **monthly**. Weekly or four-weekly pay isn't supported yet.
-- Bills are assumed to leave **your** account, with everyone else paying you their share.
+- Bills you don't split with anyone are treated as your own and come out of your account, whichever payment setup you choose.
 - The take-home estimate uses **2026/27 UK** tax and National Insurance rates and is only a rough guide.
 - Bank holidays are calculated for any year and checked against GOV.UK for 2026–2028.
 

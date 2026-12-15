@@ -93,7 +93,21 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manip
 .field>span{font-size:12px;color:var(--faint);font-weight:650;white-space:nowrap}
 .field input,.field select{border:none;background:none;outline:none;padding:9px 2px;min-width:0;width:100%;font-size:15px;font-weight:600}
 .field input[type=number]{font-variant-numeric:tabular-nums}
+/* iOS date boxes have their own minimum width and centre their text, which made them spill out of the field */
+input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+input[type=number]{-moz-appearance:textfield}
+input[type=date]{-webkit-appearance:none;appearance:none;min-width:0;max-width:100%;display:block;min-height:1.4em;text-align:left}
+input[type=date]::-webkit-date-and-time-value{text-align:left;margin:0}
+input[type=date]::-webkit-calendar-picker-indicator{margin-left:auto}
+.field.datef{overflow:hidden}
+.field.datef input{flex:1 1 auto;width:auto}
 .field select{font-weight:550;font-size:14px}
+/* same-looking dropdowns everywhere (Safari otherwise draws grey native boxes) */
+select{-webkit-appearance:none;appearance:none;background-color:transparent;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239a9cc4' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 2px center;background-size:16px;padding-right:22px!important;color:inherit;border-radius:0}
+select.in{background-color:var(--card2);background-position:right 9px center;padding-right:30px!important;border-radius:11px}
+select option{color:#111;background:#fff}
+.field select,select.in{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239a9cc4' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-size:16px}
+.field select{background-position:right 0 center}
 .in{background:var(--card2);border:1.5px solid var(--hair2);border-radius:11px;padding:9px 11px;outline:none;font-size:15px;min-width:0}
 .in:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-wash)}
 select.in{padding:8px 9px;font-size:14px}
@@ -200,6 +214,8 @@ i.cs{font-style:normal}
 .bill.inflow.person.pending{background:var(--warn-wash)}
 .bill.inflow.person.pending .ck{background:transparent;border:2px solid var(--warn);color:var(--warn)}
 .bill.inflow.person.pending .amt{color:var(--warn)}
+.bill.inflow.outflow{background:var(--accent-wash)}
+.bill.inflow.outflow .amt{color:var(--accent-ink)}
 .bill.leaving{opacity:0;transform:translateX(14px)}
 .morelink{display:block;margin:14px auto 0;border:none;background:none;color:var(--accent-ink);font-size:13px;font-weight:700;padding:6px 10px}
 
@@ -252,6 +268,18 @@ i.cs{font-style:normal}
 .eopts{display:flex;gap:8px 16px;flex-wrap:wrap;margin-top:12px}
 .eact{display:flex;justify-content:space-between;gap:8px;margin-top:14px}
 @media(min-width:700px){.egrid{grid-template-columns:repeat(4,minmax(0,1fr))}.egrid .wide{grid-column:span 2}.egrid .wide:last-child{grid-column:1/-1}}
+
+/* payment setup */
+.modes{display:grid;gap:8px;margin-top:12px}
+.mode{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;border:1.5px solid var(--hair2);background:var(--card2);border-radius:14px;padding:12px 13px;color:var(--ink)}
+.mode i{flex:none;width:20px;height:20px;border-radius:50%;border:2px solid var(--hair2);margin-top:1px;display:grid;place-items:center}
+.mode b{display:block;font-size:14.5px}
+.mode small{display:block;font-size:12.5px;color:var(--muted);margin-top:2px;line-height:1.4}
+.mode.on{border-color:var(--accent);background:var(--accent-wash)}
+.mode.on i{border-color:var(--accent)}
+.mode.on i::after{content:"";width:10px;height:10px;border-radius:50%;background:var(--grad)}
+.mecard{border-left:5px solid var(--violet)}
+.pnote{margin-top:10px;font-size:13px;color:var(--muted);padding:9px 12px;border-radius:12px;background:var(--card2)}
 
 /* people */
 .pcard{border-left:5px solid var(--c)}
@@ -317,6 +345,14 @@ textarea.share{width:100%;min-height:160px;margin-top:10px;font:12.5px/1.5 ui-mo
 .wform{display:grid;gap:10px;max-width:360px;margin:0 auto 14px;text-align:left}
 .wbtns{display:flex;flex-direction:column;gap:8px;max-width:360px;margin:0 auto}
 
+/* install help */
+.install{max-width:360px;margin:0 auto 16px;text-align:left;border:1.5px dashed var(--hair2);border-radius:14px;padding:12px 14px;background:var(--card2)}
+.install b.t{display:flex;align-items:center;gap:8px;font-size:14.5px}
+.install ol{margin:8px 0 0;padding-left:20px;color:var(--muted);font-size:13.5px;line-height:1.6}
+.install ol b{color:var(--ink)}
+.install .ico{display:inline-block;width:16px;height:16px;vertical-align:-3px}
+.install .btn{margin-top:10px;width:100%}
+
 /* getting started */
 .start{background:var(--card);border-style:dashed}
 .steps{display:grid;gap:6px;margin-top:10px}
@@ -371,7 +407,9 @@ textarea.share{width:100%;min-height:160px;margin-top:10px;font:12.5px/1.5 ui-mo
       <label class="field"><span>Payday (day of month)</span><input id="wPayday" type="number" inputmode="numeric" min="1" max="28" value="15"></label>
       <label class="field"><span>Currency</span><select id="wCur"></select></label>
       <label class="field"><span>Where you live</span><select id="wReg"></select></label>
+      <label class="field"><span>Bills are paid</span><select id="wMode"><option value="mine">From my account</option><option value="joint">From a joint account</option><option value="send">By someone else</option></select></label>
     </div>
+    <div class="install" id="wInstall" hidden></div>
     <div class="wbtns">
       <button class="btn primary" id="wStart" type="button">Start fresh</button>
       <button class="btn soft" id="wImport" type="button">Import a backup</button>
@@ -385,12 +423,12 @@ textarea.share{width:100%;min-height:160px;margin-top:10px;font:12.5px/1.5 ui-mo
     <section class="card hero">
       <div class="herogrid">
         <div>
-          <span class="lbl">Free to spend</span>
+          <span class="lbl" id="freeLbl">Free to spend</span>
           <div class="free num round" id="free">—</div>
           <div class="freenote" id="freeNote">Enter your balance to see this</div>
         </div>
         <div class="balbox">
-          <span class="lbl">In your account now</span>
+          <span class="lbl" id="balLbl">In your account now</span>
           <label class="field"><span class="cs">£</span><input id="bal" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.00" aria-label="Current balance"></label>
           <span class="balat" id="balAt"></span>
         </div>
@@ -403,6 +441,7 @@ textarea.share{width:100%;min-height:160px;margin-top:10px;font:12.5px/1.5 ui-mo
     <section class="card start" id="startCard" hidden>
       <div class="setrow"><div class="round" style="font-size:17px;font-weight:750">Getting started</div><button type="button" class="btn sm" id="startHide">Hide</button></div>
       <div class="steps" id="startSteps"></div>
+      <div class="install" id="startInstall" hidden style="margin:10px 0 0;max-width:none"></div>
     </section>
     <div class="h2"><h2 class="round">Big bill days</h2><span class="r">Still to cover <b class="num" id="bigLeft">£0</b></span></div>
     <p class="hint" style="margin:-4px 4px 10px">Next out: <b id="nextUp">—</b> · <span id="bigRuleTxt"></span></p>
@@ -429,10 +468,12 @@ textarea.share{width:100%;min-height:160px;margin-top:10px;font:12.5px/1.5 ui-mo
   <!-- PEOPLE -->
   <div data-pane="people" hidden>
     <section class="card">
-      <div class="setrow"><div><div class="round" style="font-size:19px;font-weight:750">Household</div><div class="muted" style="font-size:13px" id="peopleTot">—</div></div>
-        <button class="btn primary sm" id="addPerson" type="button">+ Add a person</button></div>
-      <p class="hint">Bills leave <b>your</b> account; everyone else pays you their share. Add each housemate or partner, then open a bill in Bills to split it with them.</p>
+      <div class="round" style="font-size:19px;font-weight:750">How are the bills paid?</div>
+      <div class="modes" id="modeList" role="radiogroup" aria-label="How the bills are paid"></div>
+      <label class="field" id="payerRow" hidden style="margin-top:10px"><span>Bills come out of</span><select id="payerSel"></select></label>
     </section>
+    <div class="bbar"><div><div class="round" style="font-size:19px;font-weight:750">Household</div><div class="muted" style="font-size:12.5px" id="peopleTot">—</div></div>
+      <button class="btn primary sm" id="addPerson" type="button">+ Add a person</button></div>
     <div id="peopleList"></div>
   </div>
 
@@ -489,13 +530,14 @@ textarea.share{width:100%;min-height:160px;margin-top:10px;font:12.5px/1.5 ui-mo
       <div class="round" style="font-size:19px;font-weight:750;margin-bottom:6px">How Tally works</div>
       <details><summary>Pay cycles</summary><p>Tally follows your pay cycle, from payday to the day before your next payday, not the calendar month. Each payday it clears the ticks, skips, balance and money received, and one-off bills drop off. Your bills and people stay.</p></details>
       <details><summary>Free to spend</summary><p>This is the balance you type in, minus every bill still to pay this cycle, plus money housemates still owe you. Until their money lands, it shows what you'd have <i>without</i> it too. Update your balance whenever you check your bank. Tally shows how old the number is.</p></details>
+      <details><summary>Your account, a joint account, or someone else's</summary><p>In <b>People</b>, choose how the bills are paid. <b>From my account</b>: bills leave your account and everyone sends you their share. <b>From a joint account</b>: shared bills come out of a joint account and everyone, you included, pays their share in. <b>Someone else pays</b>: pick whose account the shared bills come out of, and Tally tracks the share you send them. In both, bills you don't split stay in your own account, and <b>Free to spend</b> takes off those bills plus your share still to pay.</p></details>
       <details><summary>Splitting bills</summary><p>Add people in <b>People</b>, then open any bill in <b>Bills</b> and tap their name under <b>Split with</b> to share it equally. Need a different split, like 60/40? Tick <b>Custom split %</b>. Bills come out of your account, and each person's card shows what they owe and when, with a <b>Share</b> button that sends them just their list.</p></details>
       <details><summary>Skip, one-off and repeating bills</summary><p><b>Skip</b> leaves a bill out of this cycle only. A <b>one-off</b> (open the bill → This cycle only) is added for this cycle and then disappears. <b>Repeats</b> handles bills that come every 3, 6 or 12 months, like car tax or an annual subscription. They only count in the months they're due.</p></details>
       <details><summary>How each bill is paid</summary><p>Open a bill and pick <b>Paid by</b>: Direct debit, Paid manually, PayPal, Cash or Other. It's optional. Bills you pay manually or in cash show an amber tag on the Now screen so you remember to pay them yourself.</p></details>
       <details><summary>Set aside</summary><p>Use this for money you move out on payday, such as a mortgage paid from another account. It still counts as a bill, but it's tagged so you know it's handled.</p></details>
       <details><summary>Weekends &amp; bank holidays</summary><p>When a bill date lands on a weekend or bank holiday, Tally shows the next working day, which is when direct debits usually leave. Choose your area under <b>Bank holidays</b> in the settings above.</p></details>
       <details><summary>Your data &amp; backups</summary><p>Everything is stored only in this browser on this device. There's no account and nothing is uploaded. <b>Export backup</b> saves a file you can keep in iCloud or Google Drive, or import on another phone. Clearing your browser data or deleting the app removes your bills, so back up now and then.</p></details>
-      <details><summary>Install it like an app</summary><p><b>iPhone:</b> open in Safari → Share → Add to Home Screen. <b>Android:</b> Chrome menu → Install app. After that it opens full-screen and works with no signal. Tap ↻ at the top to get updates.</p></details>
+      <details><summary>Install it like an app</summary><p><b>iPhone:</b> open in Safari → Share → Add to Home Screen (keep “Open as Web App” on). <b>Android:</b> Chrome menu → Install app. After that it opens full-screen and works with no signal. Tap ↻ at the top to get updates.</p></details>
     </section>
     <p class="hint" style="text-align:center">Tally <span id="ver"></span> · works offline · no accounts, no tracking</p>
   </div>
@@ -515,7 +557,7 @@ textarea.share{width:100%;min-height:160px;margin-top:10px;font:12.5px/1.5 ui-mo
 <script>
 (function(){
 "use strict";
-var VERSION="1.3.0";
+var VERSION="2.0.0";
 var LS="tally:v1";
 
 /* ---------- reference data ---------- */
@@ -563,7 +605,7 @@ function lsSet(k,v){try{localStorage.setItem(k,v);return true;}catch(e){return f
 
 /* ---------- state ---------- */
 function blankCycle(){return {key:"",paid:{},skipped:{},balance:"",balanceAt:0,received:{},due:{}};}
-function blank(){return {app:"tally",v:1,settings:{name:"",income:0,payday:15,big:150,bigMode:"auto",theme:"dark",currency:"GBP",region:"ew",hideStart:false},people:[],bills:[],cycle:blankCycle(),meta:{lastExport:0,created:Date.now()}};}
+function blank(){return {app:"tally",v:1,settings:{name:"",income:0,payday:15,big:150,bigMode:"auto",theme:"dark",currency:"GBP",region:"ew",hideStart:false,mode:"mine",payer:""},people:[],bills:[],cycle:blankCycle(),meta:{lastExport:0,created:Date.now()}};}
 
 function cleanBill(b){
   if(!b||typeof b!=="object") return null;
@@ -593,6 +635,8 @@ function normalise(d){
   s.settings.currency=CURRENCIES[st.currency]?st.currency:"GBP";
   s.settings.region=REGIONS[st.region]?st.region:"ew";
   s.settings.hideStart=!!st.hideStart;
+  s.settings.mode=["mine","joint","send"].indexOf(st.mode)>=0?st.mode:"mine";
+  s.settings.payer=String(st.payer||"");
   s.settings.theme=["dark","light","auto"].indexOf(st.theme)>=0?st.theme:"dark";
   s.people=(Array.isArray(d.people)?d.people:[]).map(cleanPerson).filter(Boolean);
   var ids={}; s.people.forEach(function(p){ids[p.id]=1;});
@@ -670,6 +714,19 @@ function personDue(p){
   if(lf<s) lf=lastFridayIn(s.getFullYear(),s.getMonth()+1);
   return lf>e?e:lf;
 }
+/* How the household pays: mine = bills leave my account, others pay me · joint = everyone pays into a joint account · send = someone else pays, I send them my share */
+function mode(){return S.settings.mode||"mine";}
+function ME(){return {id:"me",name:S.settings.name||"You",color:ME_COLOR,me:true};}
+function payerP(){return mode()==="send"?person(S.settings.payer):null;}
+function myDue(){var o=S.cycle.due.me,s=cycleStart(),e=cycleEnd();if(o){var d=fromIso(o);if(d&&d>=s&&d<=e)return d;}return s;}
+function dueOf(p){return p.me?myDue():personDue(p);}
+// who has money to "bring in" this cycle, in the order shown
+function contributors(){
+  var m=mode(), pp=payerP();
+  if(m==="mine") return S.people.slice();
+  if(m==="joint") return [ME()].concat(S.people);
+  return [ME()];   // send: only my transfer to the payer matters to me
+}
 function rollCycle(){
   if(!S) return false;
   var k=cycleKey();
@@ -705,7 +762,13 @@ function calc(){
   var others=0,pending=0;
   S.people.forEach(function(p){var x=per[p.id];x.share=r2(x.share);others+=x.share;var rec=num(S.cycle.received[p.id]);x.rec=rec&&rec>0?rec:0;x.owes=Math.max(0,r2(x.share-x.rec));x.over=Math.max(0,r2(x.rec-x.share));pending+=x.owes;});
   var unpaid=L.filter(function(b){return !S.cycle.paid[b.id];});
-  return {house:house,per:per,others:others,mine:house-others,pending:pending,paidSum:sumAmt(L.filter(function(b){return S.cycle.paid[b.id];})),unpaid:unpaid,owed:sumAmt(unpaid),
+  var mine=r2(house-others), mrec=num(S.cycle.received.me); mrec=mrec&&mrec>0?mrec:0;
+  var shared=L.filter(function(b){return b.split.some(function(id){return per[id];});});
+  var myShared=r2(shared.reduce(function(s,b){return s+b.amount*shares(b).me;},0));
+  per.me={share:myShared,bills:shared.map(function(b){var sh=shares(b);return {b:b,part:b.amount*sh.me,pct:sh.me};}).filter(function(r){return r.part>0.005;}),rec:mrec,owes:Math.max(0,r2(myShared-mrec)),over:Math.max(0,r2(mrec-myShared))};
+  var personalOwed=sumAmt(unpaid.filter(function(b){return !b.split.some(function(id){return per[id];});}));
+  if(mode()!=="mine"){pending=contributors().reduce(function(s,p){return s+(per[p.id]?per[p.id].owes:0);},0);}
+  return {house:house,per:per,others:others,mine:mine,pending:pending,personalOwed:personalOwed,paidSum:sumAmt(L.filter(function(b){return S.cycle.paid[b.id];})),unpaid:unpaid,owed:sumAmt(unpaid),
     skipSum:sumAmt(current().filter(function(b){return S.cycle.skipped[b.id];})),
     avgMonth:S.bills.reduce(function(s,b){return s+perMonth(b);},0)};
 }
@@ -717,6 +780,17 @@ function takeHome(p){
   var ni=0.08*Math.max(0,Math.min(g,50270)-12570)+0.02*Math.max(0,g-50270);
   return {gross:g,pens:pens,tax:tax,ni:ni,net:g-pens-tax-ni};
 }
+
+function W(p,x){ // phrases for a contributor row
+  var m=mode(), pp=payerP(), to=pp?pp.name:"whoever pays";
+  if(p.me&&m==="send") return {owe:"You send "+esc(to)+" "+gbp(x.owes),done:"Sent to "+esc(to)+" ✓",got:"Sent",mark:"Mark sent",row:"Send your share to "+esc(to),status:"to send to "+esc(to)};
+  if(p.me) return {owe:"You pay in "+gbp(x.owes),done:"You've paid in ✓",got:"Paid in",mark:"Mark paid in",row:"Your share into the joint account",status:"to pay into the joint account"};
+  if(m==="joint") return {owe:esc(p.name)+" pays in "+gbp(x.owes),done:esc(p.name)+" has paid in ✓",got:"Paid in",mark:"Mark paid in",row:esc(p.name)+"'s share in",status:"to pay into the joint account"};
+  return {owe:esc(p.name)+" owes "+gbp(x.owes),done:esc(p.name)+" has paid ✓",got:"Got",mark:"Mark paid",row:esc(p.name)+"'s share",status:"to send"};
+}
+var MODES={mine:{t:"From my account",d:"Bills come out of your account. Everyone else sends you their share."},
+  joint:{t:"From a joint account",d:"Shared bills come out of a joint account that everyone, you included, pays their share into. Bills only you pay stay with you."},
+  send:{t:"Someone else pays",d:"Shared bills come out of someone else's account and you send them your share. Bills only you pay stay with you."}};
 
 /* ---------- UI state ---------- */
 var tab=lsGet("tally:tab")||"now", view="todo";
@@ -745,12 +819,32 @@ function toast(msg,fn,label){
 $("toastBtn").addEventListener("click",function(){var f=tFn;tFn=null;$("toast").classList.remove("show");if(f)f();});
 function snap(){var c=clone({paid:S.cycle.paid,skipped:S.cycle.skipped});return function(){S.cycle.paid=c.paid;S.cycle.skipped=c.skipped;commit();};}
 
+/* ---------- install to Home Screen ---------- */
+var deferredInstall=null;
+window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();deferredInstall=e;if(S)render();else renderInstall();});
+window.addEventListener("appinstalled",function(){deferredInstall=null;toast("Tally is on your Home Screen 🎉");render();});
+function installed(){return (window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||window.navigator.standalone===true;}
+function platform(){var u=navigator.userAgent||"";if(/iPhone|iPad|iPod/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1))return /CriOS|FxiOS|EdgiOS/.test(u)?"ios-other":"ios";if(/Android/.test(u))return "android";return "desktop";}
+var SHARE_ICO='<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M8 7l4-4 4 4"/><path d="M5 11v9h14v-9"/></svg>';
+function installHTML(){
+  if(installed()) return "";
+  var pf=platform(), steps;
+  if(deferredInstall) return '<b class="t">📲 Add Tally to your Home Screen</b><p class="hint" style="margin:6px 0 0">It opens like an app and works with no signal.</p><button type="button" class="btn primary sm" data-install>Install Tally</button>';
+  if(pf==="ios") steps='<li>Tap the <b>Share</b> button '+SHARE_ICO+' in Safari\'s toolbar</li><li>Scroll down and tap <b>Add to Home Screen</b></li><li>Tap <b>Add</b>, then open Tally from your Home Screen</li>';
+  else if(pf==="ios-other") steps='<li>Open this page in <b>Safari</b> (installing only works from Safari on iPhone)</li><li>Tap <b>Share</b> '+SHARE_ICO+' → <b>Add to Home Screen</b></li><li>Open Tally from your Home Screen</li>';
+  else if(pf==="android") steps='<li>Tap Chrome\'s <b>⋮</b> menu (top right)</li><li>Tap <b>Install app</b> or <b>Add to Home screen</b></li><li>Open Tally from your Home Screen</li>';
+  else steps='<li>On your phone, open this page and add it to your Home Screen</li><li>On a computer, Chrome and Edge show an <b>Install</b> icon in the address bar</li>';
+  return '<b class="t">📲 Add Tally to your Home Screen</b><ol>'+steps+'</ol><p class="hint" style="margin:6px 0 0">Then it opens full-screen and works with no signal.</p>';
+}
+function renderInstall(){var h=installHTML(),w=$("wInstall");if(w){w.innerHTML=h;w.hidden=!h;}}
+document.addEventListener("click",function(e){var b=e.target.closest("[data-install]");if(!b||!deferredInstall)return;deferredInstall.prompt();deferredInstall.userChoice.finally(function(){deferredInstall=null;render();});});
+
 /* ---------- render ---------- */
 function commit(){save();render();}
 function render(){
   var first=!S||!S.settings.name&&!S.bills.length&&!S.people.length&&!S.settings.income;
   $("welcome").hidden=!first; $("app").hidden=first; $("nav").hidden=first; $("datePill").hidden=first; $("setBtn").hidden=first;
-  if(first){applyTheme();return;}
+  if(first){applyTheme();renderInstall();return;}
   applyTheme();
   var sym=SYM(); document.querySelectorAll(".cs").forEach(function(e){e.textContent=sym;});
   var k=calc(), now=today0();
@@ -767,15 +861,18 @@ function render(){
 /* Now */
 function renderStart(){
   var steps=[
+    {t:"Add Tally to your Home Screen",done:installed(),go:"install",hide:platform()==="desktop"},
     {t:"Add your bills",done:S.bills.length>0,go:"bills"},
     {t:"Set your take-home pay",done:S.settings.income>0,go:"settings"},
     {t:"Add anyone who chips in",done:S.people.length>0,go:"people",opt:true},
     {t:"Type in your bank balance",done:num(S.cycle.balance)!==null,go:"bal"},
     {t:"Export a backup",done:S.meta.lastExport>0,go:"settings",opt:true}];
+  steps=steps.filter(function(x){return !x.hide;});
   var left=steps.filter(function(x){return !x.done&&!x.opt;}).length;
   // once the essentials are done, retire the card for good (it shouldn't come back when the balance clears on payday)
   if(left===0&&!S.settings.hideStart){S.settings.hideStart=true;save();}
   $("startCard").hidden=S.settings.hideStart;
+  $("startInstall").innerHTML=installed()?"":installHTML(); $("startInstall").hidden=installed()||!$("startInstall").innerHTML;
   $("startSteps").innerHTML=steps.map(function(x,i){return '<button type="button" class="step'+(x.done?" done":"")+'" data-go="'+x.go+'"><i>'+(x.done?"✓":i+1)+'</i>'+x.t+(x.opt?' <small>optional</small>':'')+'</button>';}).join("");
 }
 function renderNow(k,now){
@@ -787,28 +884,38 @@ function renderNow(k,now){
     ba.textContent="Updated "+(age===0?"today, "+bd.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"}):age===1?"yesterday":age+" days ago — worth updating");
     ba.className="balat"+(age>=2?" old":"");
   } else ba.textContent="";
+  var m=mode();
+  $("freeLbl").textContent="Free to spend"; $("balLbl").textContent="In your account now";
   var b=num(S.cycle.balance), fe=$("free"), fn=$("freeNote");
   if(b===null){fe.textContent="—";fe.className="free num round";fn.textContent="Type in what's in your account to see what's free.";}
+  else if(m!=="mine"){
+    var me=k.per.me, pp=payerP(), f=b-k.personalOwed-me.owes, where=m==="joint"?"the joint account":(pp?esc(pp.name):"whoever pays");
+    fe.textContent=gbp(f); fe.className="free num round "+(f<0?"bad":"good");
+    var bits=[];
+    if(k.personalOwed>0.005) bits.push('your own bills still to pay (<b>'+gbp(k.personalOwed)+'</b>)');
+    if(me.owes>0.005) bits.push('your <b>'+gbp(me.owes)+'</b> share '+(m==="joint"?"into ":"to ")+where+' by <b>'+fmtDay(myDue())+'</b>');
+    fn.innerHTML=(m==="send"&&!pp)?'Pick who pays the bills in <b>People</b>.':bits.length?"After "+bits.join(" and "):"Your bills are covered and your share is "+(m==="joint"?"paid in":"sent")+" ✓";
+  }
   else{
     var left=b-k.owed, all=left+k.pending;
     fe.textContent=gbp(all);
     fe.className="free num round "+(all<0?"bad":(k.pending>0.005&&left<0)?"warn":"good");
     if(k.pending>0.005){
-      var parts=S.people.filter(function(p){return k.per[p.id].owes>0.005;}).map(function(p){var d=personDue(p);return '<b>'+gbp(k.per[p.id].owes)+'</b> from '+esc(p.name)+' — '+(d<=now?'due '+fmtDay(d)+', not marked in yet':'not in until <b>'+fmtDay(d)+'</b>');});
+      var parts=contributors().filter(function(p){return k.per[p.id].owes>0.005;}).map(function(p){var d=dueOf(p);return '<b>'+gbp(k.per[p.id].owes)+'</b> from '+(p.me?"you":esc(p.name))+' — '+(d<=now?'due '+fmtDay(d)+', not marked in yet':'not in until <b>'+fmtDay(d)+'</b>');});
       fn.innerHTML="Includes "+parts.join("; ")+'<br>Without it: <b class="'+(left<0?"bad":"")+'" style="color:'+(left<0?"var(--bad)":"var(--ink)")+'">'+gbp(left)+'</b>';
-    } else fn.textContent=(all>=0?"After the bills still to pay":"Short for the bills still to pay")+(S.people.length?" · everyone's money is in":"");
+    } else fn.textContent=(all>=0?"After the bills still to pay":"Short for the bills still to pay")+(contributors().length?" · everyone's money is in":"");
   }
   $("paidSum").textContent=gbp(k.paidSum); $("leftSum").textContent=gbp(k.owed);
   $("leftCount").textContent=k.unpaid.length+" bill"+(k.unpaid.length===1?"":"s");
   $("barFill").style.width=(k.house>0?Math.min(100,k.paidSum/k.house*100):0)+"%";
   // people strip
-  $("pStrip").innerHTML=S.people.filter(function(p){return k.per[p.id].share>0.005;}).map(function(p){
-    var x=k.per[p.id], got=x.owes<0.005, d=personDue(p);
-    var txt=got?'<b style="color:var(--good)">'+esc(p.name)+' has paid</b> their '+gbp(x.share)+(x.over>0.005?' (+'+gbp(x.over)+' extra)':''):
-      '<b style="color:'+p.color+'">'+esc(p.name)+' owes '+gbp(x.owes)+'</b> · '+(x.rec>0?gbp(x.rec)+' in · ':'')+'due '+fmtDay(d);
-    return '<div class="prow'+(got?" ok":"")+'" data-pid="'+p.id+'">'+av(p.name,p.color)+'<span class="t">'+txt+'</span><span class="ctl">'
-      +'<label class="field"><span>Got '+SYM()+'</span><input type="number" inputmode="decimal" min="0" step="0.01" data-recv="'+p.id+'" value="'+esc(S.cycle.received[p.id]||"")+'" placeholder="0.00"></label>'
-      +'<button class="btn sm '+(got?"":"good")+'" type="button" data-markp="'+p.id+'">'+(got?"Undo":"Mark paid")+'</button></span></div>';
+  $("pStrip").innerHTML=contributors().filter(function(p){return k.per[p.id].share>0.005;}).map(function(p){
+    var x=k.per[p.id], got=x.owes<0.005, d=dueOf(p), w=W(p,x);
+    var txt=got?'<b style="color:var(--good)">'+w.done+'</b>'+(x.over>0.005?' (+'+gbp(x.over)+' extra)':''):
+      '<b style="color:'+p.color+'">'+w.owe+'</b> · '+(x.rec>0?gbp(x.rec)+' done · ':'')+'due '+fmtDay(d);
+    return '<div class="prow'+(got?" ok":"")+'" data-pid="'+p.id+'">'+av(p.me?(S.settings.name||"Y"):p.name,p.color)+'<span class="t">'+txt+'</span><span class="ctl">'
+      +'<label class="field"><span>'+w.got+' '+SYM()+'</span><input type="number" inputmode="decimal" min="0" step="0.01" data-recv="'+p.id+'" value="'+esc(S.cycle.received[p.id]||"")+'" placeholder="0.00"></label>'
+      +'<button class="btn sm '+(got?"":"good")+'" type="button" data-markp="'+p.id+'">'+(got?"Undo":w.mark)+'</button></span></div>';
   }).join("");
   renderBig(k,now);
   renderNext(now);
@@ -835,9 +942,10 @@ function renderBig(k,now){
   var first=(big.length&&big[0].left>0.005)?big[0]:null, colors=["#f472b6","#38bdf8","#fbbf24","#a3e635","#2dd4bf","#c084fc"];
   // note on the first big day after each person's money date
   var notes={};
-  S.people.forEach(function(p){var x=k.per[p.id];if(x.share<0.005)return;var d=personDue(p),t=null;
+  contributors().forEach(function(p){if(p.me&&mode()==="send")return;var x=k.per[p.id];if(x.share<0.005)return;var d=dueOf(p),t=null;
     big.forEach(function(b){if(b.date>=d&&(!t||b.date<t.date))t=b;});
-    if(t){(notes[t.key]=notes[t.key]||[]).push(x.owes<0.005?esc(p.name)+"'s "+gbp(x.share)+" is in ✓":esc(p.name)+"'s "+gbp(x.owes)+(d<now?" was due ":" lands ")+fmtDay(d));}});
+    var nm=p.me?"Your":esc(p.name)+"'s";
+    if(t){(notes[t.key]=notes[t.key]||[]).push(x.owes<0.005?nm+" "+gbp(x.share)+" is in ✓":nm+" "+gbp(x.owes)+(d<now?" was due ":" lands ")+fmtDay(d));}});
   $("bigs").innerHTML=big.length?big.map(function(x,i){
     var done=x.left<0.005, pct=x.total?(x.total-x.left)/x.total*100:0;
     var names=x.items.slice(0,3).map(function(b){return b.name;}).join(", ")+(x.items.length>3?" + "+(x.items.length-3)+" more":"");
@@ -869,15 +977,15 @@ function billSub(b){
 function renderList(k,now){
   var days={}; current().forEach(function(b){var key=dkey(b.day);(days[key]=days[key]||[]).push(b);});
   var payKey=iso(cycleStart()), dset={}; Object.keys(days).forEach(function(x){dset[x]=1;}); dset[payKey]=1;
-  var pdays={}; S.people.forEach(function(p){if(k.per[p.id].share>0.005){var key=iso(personDue(p));dset[key]=1;(pdays[key]=pdays[key]||[]).push(p);}});
+  var pdays={}; contributors().forEach(function(p){if(k.per[p.id].share>0.005){var key=iso(dueOf(p));dset[key]=1;(pdays[key]=pdays[key]||[]).push(p);}});
   var hidden=0;
   var html=Object.keys(dset).sort().map(function(d){
     var all=(days[d]||[]).slice().sort(function(a,b){return b.amount-a.amount;});
     var open=all.filter(function(b){return !S.cycle.paid[b.id]&&!S.cycle.skipped[b.id];});
     var shown=view==="all"?all:open; hidden+=all.length-shown.length;
     var dt=fromIso(d), ins="";
-    (pdays[d]||[]).forEach(function(p){var x=k.per[p.id],got=x.owes<0.005;if(view==="todo"&&got)return;
-      ins+='<div class="bill inflow person'+(got?"":" pending")+'" data-markp="'+p.id+'" role="button" tabindex="0"><span class="ck">'+(got?"✓":"+")+'</span><span class="nm"><span>'+esc(p.name)+'\'s share</span><span class="sub">'+(got?"Received":"Tap when it lands")+'</span></span><span class="amt num">+'+gbp(x.share)+'</span></div>';});
+    (pdays[d]||[]).forEach(function(p){var x=k.per[p.id],got=x.owes<0.005,w=W(p,x),out=p.me&&mode()==="send";if(view==="todo"&&got)return;
+      ins+='<div class="bill inflow person'+(got?"":" pending")+(out?" outflow":"")+'" data-markp="'+p.id+'" role="button" tabindex="0"><span class="ck">'+(got?"✓":out?"−":"+")+'</span><span class="nm"><span>'+w.row+'</span><span class="sub">'+(got?(out?"Sent":"Done"):"Tap when it's done")+'</span></span><span class="amt num">'+(out?"−":"+")+gbp(x.share)+'</span></div>';});
     if(d===payKey&&S.settings.income>0&&(view==="all"||dt>=now)) ins='<div class="bill inflow"><span class="ck">+</span><span class="nm"><span>Payday</span>'+(!isWorking(dt)?'<span class="sub">'+offWhy(dt)+' — usually paid '+fmtDay(prevWorking(dt))+'</span>':'')+'</span><span class="amt num">+'+gbp(S.settings.income)+'</span></div>'+ins;
     if(!shown.length&&!ins) return "";
     var late=open.length&&dt<now, wkn="";
@@ -963,24 +1071,46 @@ function personText(p,k){
   x.bills.slice().sort(function(a,b){return rank(a.b.day)-rank(b.b.day);}).forEach(function(r){lines.push("• "+r.b.name+(r.b.once&&!/one-off/i.test(r.b.name)?" (one-off)":"")+" ("+ord(r.b.day)+"): "+gbp(r.b.amount)+" → your part "+gbp(r.part)+(Math.abs(r.pct-0.5)>0.001?" ("+Math.round(r.pct*100)+"%)":""));});
   lines.push("","Total for you: "+gbp(x.share));
   if(x.rec>0) lines.push("Received so far: "+gbp(x.rec));
-  lines.push(x.owes>0.005?"Still to send: "+gbp(x.owes)+" by "+fmtDay(personDue(p)):"All square for this cycle — thanks!");
+  var m=mode(), pp=payerP();
+  if(m==="send") lines.push(pp&&pp.id!==p.id?"Please send it to "+pp.name+".":"");
+  else lines.push(x.owes>0.005?(m==="joint"?"Still to pay into the joint account: ":"Still to send: ")+gbp(x.owes)+" by "+fmtDay(personDue(p)):"All square for this cycle — thanks!");
   return lines.join("\n");
 }
+function renderModes(){
+  var m=mode();
+  $("modeList").innerHTML=Object.keys(MODES).map(function(id){return '<button type="button" class="mode'+(id===m?" on":"")+'" role="radio" aria-checked="'+(id===m)+'" data-mode="'+id+'"><i></i><span><b>'+MODES[id].t+'</b><small>'+MODES[id].d+'</small></span></button>';}).join("");
+  $("payerRow").hidden=m!=="send";
+  if(m==="send"){var sel=$("payerSel");sel.innerHTML=(S.people.length?'<option value="">Choose…</option>'+S.people.map(function(p){return '<option value="'+p.id+'">'+esc(p.name)+'\'s account</option>';}).join(""):'<option value="">Add that person below first</option>');sel.value=payerP()?S.settings.payer:"";}
+}
+function meCard(k){
+  var x=k.per.me, w=W(ME(),x), m=mode();
+  var rows=x.bills.slice().sort(function(a,b){return rank(a.b.day)-rank(b.b.day);}).map(function(r){return '<div class="tr"><span>'+esc(r.b.name)+'</span><span>'+ord(r.b.day)+'</span><span class="num">'+gbp(r.b.amount)+'</span><span class="num their">'+gbp(r.part)+'</span></div>';}).join("");
+  return '<section class="card pcard mecard" data-pid="me" style="--c:'+ME_COLOR+'">'
+    +'<div class="phead">'+av(S.settings.name||"You",ME_COLOR)+'<div style="flex:1"><div style="font-weight:750;font-size:17px">'+esc(S.settings.name||"You")+' (you)</div><div class="muted" style="font-size:12.5px">'+(m==="send"?"Your part of the shared bills, sent to "+(payerP()?esc(payerP().name):"whoever pays"):"Your part of the shared bills, into the joint account")+'</div></div></div>'
+    +'<div class="prow2"><label class="field datef" style="flex:1 1 100%"><span>Due this cycle</span><input type="date" data-due="me" value="'+iso(myDue())+'" min="'+iso(cycleStart())+'" max="'+iso(cycleEnd())+'"></label>'
+    +'<label class="field" style="flex:1 1 120px"><span>'+w.got+' '+SYM()+'</span><input type="number" inputmode="decimal" min="0" step="0.01" data-recv="me" value="'+esc(S.cycle.received.me||"")+'" placeholder="0.00"></label>'
+    +'<button type="button" class="btn sm '+(x.owes<0.005&&x.share>0?"":"good")+'" data-markp="me">'+(x.owes<0.005&&x.share>0?"Undo":w.mark)+'</button></div>'
+    +'<div class="status" data-status="me"></div>'
+    +(rows?'<div class="tbl"><div class="tr th"><span>Bill</span><span>Day</span><span>Amount</span><span>You</span></div>'+rows+'<div class="tr tot"><span>Total</span><span></span><span class="num">'+gbp(x.bills.reduce(function(s,r){return s+r.b.amount;},0))+'</span><span class="num their">'+gbp(x.share)+'</span></div></div>':'')
+    +'</section>';
+}
 function renderPeople(k,now){
+  renderModes();
   $("peopleTot").innerHTML=S.people.length?(S.people.length+" "+(S.people.length===1?"person":"people")+" sharing · they cover <b class=\"num\">"+gbp(k.others)+"</b> a month"):"Just you for now";
   var ae=document.activeElement; if(ae&&ae.closest&&ae.closest("#peopleList")&&ae.tagName!=="BUTTON") {paintPeopleLive(k);return;}
-  $("peopleList").innerHTML=S.people.map(function(p){
+  var m=mode(), pp=payerP();
+  $("peopleList").innerHTML=(m!=="mine"?meCard(k):"")+S.people.map(function(p){
     var x=k.per[p.id], d=personDue(p), th=takeHome(p);
     var rows=x.bills.slice().sort(function(a,b){return rank(a.b.day)-rank(b.b.day);}).map(function(r){return '<div class="tr"><span>'+esc(r.b.name)+(r.b.once?' <span class="chip once">One-off</span>':'')+'</span><span>'+ord(r.b.day)+'</span><span class="num">'+gbp(r.b.amount)+'</span><span class="num their">'+gbp(r.part)+'</span></div>';}).join("");
     return '<section class="card pcard" data-pid="'+p.id+'" style="--c:'+p.color+'">'
       +'<div class="phead">'+av(p.name,p.color)+'<input class="in" data-pf="name" value="'+esc(p.name)+'" aria-label="Name"><button type="button" class="btn danger sm" data-delp="'+p.id+'">Remove</button></div>'
       +'<div class="colors">'+PCOLORS.map(function(c){return '<button type="button" data-color="'+c+'" class="'+(c===p.color?"on":"")+'" style="background:'+c+'" aria-label="Colour"></button>';}).join("")+'</div>'
-      +'<div class="prow2"><label class="field" style="flex:1 1 220px"><span>Pays you</span><select data-pf="payRule"><option value="lastFri"'+(p.payRule==="lastFri"?" selected":"")+'>Last Friday</option><option value="day"'+(p.payRule==="day"?" selected":"")+'>Set day</option></select></label>'
+      +'<div class="prow2"><label class="field" style="flex:1 1 220px"><span>'+(m==="joint"?"Pays in":"Pays you")+'</span><select data-pf="payRule"><option value="lastFri"'+(p.payRule==="lastFri"?" selected":"")+'>Last Friday</option><option value="day"'+(p.payRule==="day"?" selected":"")+'>Set day</option></select></label>'
       +(p.payRule==="day"?'<label class="field" style="width:110px"><span>Day</span><input type="number" inputmode="numeric" min="1" max="31" data-pf="payDay" value="'+p.payDay+'"></label>':'')+'</div>'
-      +'<div class="prow2"><label class="field" style="flex:1 1 180px"><span>This cycle due</span><input type="date" data-due="'+p.id+'" value="'+iso(d)+'" min="'+iso(cycleStart())+'" max="'+iso(cycleEnd())+'"></label>'
-      +'<label class="field" style="flex:1 1 120px"><span>Got '+SYM()+'</span><input type="number" inputmode="decimal" min="0" step="0.01" data-recv="'+p.id+'" value="'+esc(S.cycle.received[p.id]||"")+'" placeholder="0.00"></label>'
-      +'<button type="button" class="btn sm '+(x.owes<0.005&&x.share>0?"":"good")+'" data-markp="'+p.id+'">'+(x.owes<0.005&&x.share>0?"Undo":"Mark paid")+'</button></div>'
-      +'<div class="status" data-status="'+p.id+'"></div>'
+      +(m==="send"?'<div class="pnote">'+(pp&&pp.id===p.id?'💳 The bills come out of '+esc(p.name)+'\'s account.':'Pays their share to '+(pp?esc(pp.name):"whoever pays the bills")+'.')+'</div>':'<div class="prow2"><label class="field datef" style="flex:1 1 100%"><span>Due this cycle</span><input type="date" data-due="'+p.id+'" value="'+iso(d)+'" min="'+iso(cycleStart())+'" max="'+iso(cycleEnd())+'"></label>'
+      +'<label class="field" style="flex:1 1 120px"><span>'+W(p,x).got+' '+SYM()+'</span><input type="number" inputmode="decimal" min="0" step="0.01" data-recv="'+p.id+'" value="'+esc(S.cycle.received[p.id]||"")+'" placeholder="0.00"></label>'
+      +'<button type="button" class="btn sm '+(x.owes<0.005&&x.share>0?"":"good")+'" data-markp="'+p.id+'">'+(x.owes<0.005&&x.share>0?"Undo":W(p,x).mark)+'</button></div>'
+      +'<div class="status" data-status="'+p.id+'"></div>')
       +(x.bills.length?'<div class="tbl"><div class="tr th"><span>Bill</span><span>Day</span><span>Amount</span><span>'+esc(p.name)+'</span></div>'+rows+'<div class="tr tot"><span>Total</span><span></span><span class="num">'+gbp(x.bills.reduce(function(s,r){return s+r.b.amount;},0))+'</span><span class="num their">'+gbp(x.share)+'</span></div></div>'
         +'<div class="prow2"><button type="button" class="btn soft" data-share="'+p.id+'">Share with '+esc(p.name)+'</button></div><textarea class="share" data-sharetext="'+p.id+'" readonly hidden></textarea>'
         :'<p class="hint">No bills shared with '+esc(p.name)+' yet. Open a bill in <b>Bills</b> and tap their name under Split with.</p>')
@@ -994,11 +1124,12 @@ function renderPeople(k,now){
   paintPeopleLive(k);
 }
 function paintPeopleLive(k){
-  S.people.forEach(function(p){
+  [ME()].concat(S.people).forEach(function(p){
     var x=k.per[p.id], st=document.querySelector('[data-status="'+p.id+'"]'); if(!st) return;
     if(x.share<0.005){st.textContent="";}
-    else if(x.owes<0.005){st.className="status ok";st.textContent="This cycle: "+gbp(x.rec)+" received ✓ all square"+(x.over>0.005?" (+"+gbp(x.over)+" extra)":"");}
-    else{st.className="status";st.textContent="This cycle: "+(x.rec>0?gbp(x.rec)+" received · ":"")+gbp(x.owes)+" to send by "+fmtDay(personDue(p));}
+    else if(x.owes<0.005){st.className="status ok";st.textContent="This cycle: "+gbp(x.rec)+" done ✓ all square"+(x.over>0.005?" (+"+gbp(x.over)+" extra)":"");}
+    else{st.className="status";st.textContent="This cycle: "+(x.rec>0?gbp(x.rec)+" done · ":"")+gbp(x.owes)+" "+W(p,x).status+" by "+fmtDay(dueOf(p));}
+    if(p.me) return;
     var th=takeHome(p), el=document.querySelector('[data-th="'+p.id+'"]');
     if(el){
       if(!th){el.innerHTML='<p class="hint">Add a salary to estimate their monthly take-home.</p>';}
@@ -1134,10 +1265,11 @@ document.querySelectorAll("[data-bsort]").forEach(function(b){b.addEventListener
 
 // People pane
 var plist=$("peopleList");
-function cardPerson(t){var c=t.closest("[data-pid]");return c?person(c.getAttribute("data-pid")):null;}
+function cardPerson(t){var c=t.closest("[data-pid]");if(!c)return null;var id=c.getAttribute("data-pid");return id==="me"?ME():person(id);}
 plist.addEventListener("input",function(e){
   var t=e.target,p=cardPerson(t); if(!p) return;
   if(t.hasAttribute("data-recv")){onRecv(e);return;}
+  if(p.me) return;
   var f=t.getAttribute("data-pf");
   if(f==="name"){p.name=t.value.slice(0,40);var a=t.parentNode.querySelector(".av");if(a)a.textContent=initial(p.name);}
   else if(f==="salary"){p.salary=Math.max(0,num(t.value)||0);}
@@ -1148,6 +1280,7 @@ plist.addEventListener("input",function(e){
 plist.addEventListener("change",function(e){
   var t=e.target,p=cardPerson(t); if(!p) return;
   if(t.hasAttribute("data-due")){var v=t.value;S.cycle.due[p.id]=v;if(!v)delete S.cycle.due[p.id];save();t.blur();render();return;}
+  if(p.me) return;
   var f=t.getAttribute("data-pf");
   if(f==="payRule"){p.payRule=t.value;delete S.cycle.due[p.id];}
   else if(f==="payDay"){var d=parseInt(t.value,10);if(d>=1&&d<=31){p.payDay=d;delete S.cycle.due[p.id];}}
@@ -1159,13 +1292,17 @@ plist.addEventListener("click",function(e){
   var t=e.target,p=cardPerson(t); if(!p) return;
   var c=t.closest("[data-color]"); if(c){p.color=c.getAttribute("data-color");commit();return;}
   if(t.closest("[data-markp]")){markPerson(p.id);return;}
+  if(p.me) return;
   if(t.closest("[data-share]")){sharePerson(p);return;}
   var d=t.closest("[data-delp]");
   if(d){if(!d.classList.contains("arm")){d.classList.add("arm");d.textContent="Tap again";setTimeout(function(){if(d.isConnected){d.classList.remove("arm");d.textContent="Remove";}},3000);return;}
     var before=clone(S); S.people=S.people.filter(function(x){return x!==p;});
     S.bills.forEach(function(b){b.split=b.split.filter(function(x){return x!==p.id;});if(b.custom){delete b.custom[p.id];if(!b.split.length)delete b.custom;}});
-    delete S.cycle.received[p.id]; delete S.cycle.due[p.id]; commit(); toast("Removed "+p.name,function(){S=before;commit();});}
+    delete S.cycle.received[p.id]; delete S.cycle.due[p.id]; if(S.settings.payer===p.id)S.settings.payer=""; commit(); toast("Removed "+p.name,function(){S=before;commit();});}
 });
+$("modeList").addEventListener("click",function(e){var b=e.target.closest("[data-mode]");if(!b)return;var nm=b.getAttribute("data-mode");if(nm===S.settings.mode)return;S.settings.mode=nm;delete S.cycle.received.me;delete S.cycle.due.me;
+  if(S.settings.mode==="send"&&!payerP()&&S.people.length===1)S.settings.payer=S.people[0].id; commit();});
+$("payerSel").addEventListener("change",function(e){S.settings.payer=e.target.value;commit();});
 $("addPerson").addEventListener("click",function(){
   var used={}; S.people.forEach(function(p){used[p.color]=1;});
   var col=PCOLORS.filter(function(c){return !used[c];})[0]||PCOLORS[S.people.length%PCOLORS.length];
@@ -1245,15 +1382,18 @@ $("fileIn").addEventListener("change",function(e){
 });
 
 $("startSteps").addEventListener("click",function(e){var b=e.target.closest("[data-go]");if(!b)return;var g=b.getAttribute("data-go");
-  if(g==="bal"){$("bal").focus();return;} setTab(g); if(g==="bills"&&!S.bills.length)$("addBill").click();});
+  if(g==="bal"){$("bal").focus();return;}
+  if(g==="install"){var si=$("startInstall");si.hidden=false;si.scrollIntoView({block:"center",behavior:"smooth"});if(deferredInstall)si.querySelector("[data-install]").click();return;} setTab(g); if(g==="bills"&&!S.bills.length)$("addBill").click();});
 $("startHide").addEventListener("click",function(){S.settings.hideStart=true;commit();});
 
 // Welcome
 $("wStart").addEventListener("click",function(){
   S=blank(); S.settings.name=($("wName").value||"").trim().slice(0,40)||"You"; S.settings.income=Math.max(0,num($("wIncome").value)||0);
   var d=parseInt($("wPayday").value,10); if(d>=1&&d<=28) S.settings.payday=d;
-  S.settings.currency=$("wCur").value||"GBP"; S.settings.region=$("wReg").value||"ew";
-  rollCycle(); commit(); setTab("bills"); toast("Welcome! Add your first bill");
+  S.settings.currency=$("wCur").value||"GBP"; S.settings.region=$("wReg").value||"ew"; S.settings.mode=$("wMode").value||"mine";
+  rollCycle(); commit();
+  if(S.settings.mode==="send"){setTab("people");toast("Add the person whose account pays the bills");}
+  else {setTab("bills");toast("Welcome! Add your first bill");}
 });
 fillSelect($("wCur"),CURRENCIES,"GBP"); fillSelect($("wReg"),REGIONS,"ew");
 $("wCur").addEventListener("change",function(){var c=$("wCur").value;document.querySelectorAll("#welcome .cs").forEach(function(e){e.textContent=(0).toLocaleString("en-GB",{style:"currency",currency:c,maximumFractionDigits:0}).replace(/[\d\s.,]/g,"");});});
@@ -1310,10 +1450,17 @@ if("serviceWorker" in navigator&&/^https?:/.test(location.protocol)){
 }
 
 // Boot
+function whatsNew(){
+  if(!S||!S.bills.length) {lsSet("tally:seen",VERSION);return;}
+  var seen=lsGet("tally:seen"); lsSet("tally:seen",VERSION);
+  var older=!seen&&S.meta.created&&Date.now()-S.meta.created>864e5;   // people who used Tally before this notice existed
+  if((seen&&seen.split(".")[0]!==VERSION.split(".")[0])||older) setTimeout(function(){toast("Welcome to Tally "+VERSION.split(".")[0]+": joint accounts, a tidier bills list and more",function(){setTab("people");},"See");},600);
+}
 if(loadError){toast("Couldn't read your saved data — it's been kept safe. Tap ↻ to try again.");}
 if(S){rollCycle();save();}
 if(["now","bills","people","sum","settings"].indexOf(tab)<0) tab="now";
 setTab(tab);
+whatsNew();
 })();
 </script>
 </body>
