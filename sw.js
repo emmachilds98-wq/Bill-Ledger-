@@ -1,5 +1,5 @@
 /* Tally offline cache. Bump VERSION whenever any app file changes. */
-const VERSION = "tally-2.0.0";
+const VERSION = "tally-2.1.0";
 const ASSETS = [
   "./",
   "./index.html",
