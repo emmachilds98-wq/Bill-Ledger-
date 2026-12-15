@@ -424,7 +424,7 @@ textarea.share{width:100%;min-height:160px;margin-top:10px;font:12.5px/1.5 ui-mo
   <section id="welcome" class="card welcome" hidden>
     <img src="icons/logo.svg" alt="">
     <h2 class="round">Welcome to Tally</h2>
-    <p>Track your household bills, who chips in for what, and what you can actually spend. Everything stays on this device and works offline.</p>
+    <p>Bills, splits and what's free to spend. Stays on your device and works offline.</p>
     <div class="wform">
       <label class="field"><span>Your name</span><input id="wName" type="text" autocomplete="given-name" placeholder="e.g. Sam"></label>
       <label class="field"><span>Take-home <i class="cs">£</i>/month</span><input id="wIncome" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.00"></label>
@@ -436,7 +436,6 @@ textarea.share{width:100%;min-height:160px;margin-top:10px;font:12.5px/1.5 ui-mo
         <label class="field"><span>Split shared bills</span><select id="wSplit"><option value="equal">Equally</option><option value="income">By income</option></select></label>
         <label class="field" id="wPIncRow" hidden><span>Their take-home <i class="cs">£</i>/month</span><input id="wPInc" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.00"></label>
         <div class="hint" id="wSplitNote" style="margin:0 2px" hidden></div>
-        <div class="hint" style="margin:0 2px">By income means whoever earns more pays a bigger share. You can change this any time in People.</div>
       </div>
       <label class="field"><span>Bills are paid</span><select id="wMode"><option value="mine">From my account</option><option value="joint">Some or all from a joint account</option><option value="send">Some from someone else's account</option></select></label>
     </div>
@@ -475,10 +474,10 @@ textarea.share{width:100%;min-height:160px;margin-top:10px;font:12.5px/1.5 ui-mo
 
     <details class="card start acctcard" id="startCard" hidden open>
       <summary><span><span class="round" style="font-size:17px;font-weight:750;display:block">Getting started</span><span class="muted" style="font-size:12.5px" id="startSum"></span></span></summary>
-      <p class="hint" style="margin:8px 0 0">Tap a step to go there. Tap its circle to tick it off yourself.</p>
+      <p class="hint" style="margin:8px 0 0">Tap a circle to tick it off.</p>
       <div class="steps" id="startSteps"></div>
       <div class="install" id="startInstall" hidden style="margin:10px 0 0;max-width:none"></div>
-      <div class="setrow" style="margin-top:10px"><span class="hint" style="margin:0">All set? You can hide this for good.</span><button type="button" class="btn sm" id="startHide">Hide</button></div>
+      <div style="margin-top:10px;text-align:right"><button type="button" class="btn sm" id="startHide">Hide for good</button></div>
     </details>
     <div class="h2"><h2 class="round">Big bill days</h2><span class="r">Still to cover <b class="num" id="bigLeft">£0</b></span></div>
     <p class="hint" style="margin:-4px 4px 10px">Next out: <b id="nextUp">—</b> · <span id="bigRuleTxt"></span></p>
@@ -506,13 +505,13 @@ textarea.share{width:100%;min-height:160px;margin-top:10px;font:12.5px/1.5 ui-mo
   <div data-pane="people" hidden>
     <details class="card acctcard" id="splitCard">
       <summary><span><span class="round" style="font-size:17px;font-weight:750;display:block">How you split</span><span class="muted" style="font-size:12.5px" id="splitSum">Equally</span></span></summary>
-      <p class="hint" style="margin-top:10px">Shared bills are divided either <b>equally</b>, or <b>by income</b> so whoever earns more pays more. A custom % on a bill always wins.</p>
+      <p class="hint" style="margin-top:10px">A custom % on a bill overrides this.</p>
       <div class="seg" style="margin-top:10px" id="splitSeg"><button type="button" data-split="equal">Equally</button><button type="button" data-split="income">By income</button></div>
       <div id="splitBody"></div>
     </details>
     <details class="card acctcard" id="acctCard">
       <summary><span><span class="round" style="font-size:17px;font-weight:750;display:block">Accounts</span><span class="muted" style="font-size:12.5px" id="acctSum">Your account</span></span></summary>
-      <p class="hint" style="margin-top:10px">Each bill can come out of <b>your account</b>, a <b>joint account</b> or <b>someone else's account</b>. Set it per bill under <b>Comes out of</b>. Tally then works out who pays whom and when.</p>
+      <p class="hint" style="margin-top:10px">Set each bill's account under <b>Comes out of</b>.</p>
       <label class="chk" style="margin-top:12px"><input type="checkbox" id="hasJoint"> We have a joint account for some bills</label>
       <label class="field" id="jointNameRow" hidden style="margin-top:10px"><span>Its name</span><input id="jointNameIn" type="text" placeholder="Joint account" maxlength="30"></label>
       <label class="field" style="margin-top:10px"><span>New bills come out of</span><select id="defAcct"></select></label>
@@ -550,11 +549,11 @@ textarea.share{width:100%;min-height:160px;margin-top:10px;font:12.5px/1.5 ui-mo
       <div class="round" style="font-size:19px;font-weight:750">You</div>
       <div class="setrow"><div class="t">Your name</div><label class="field"><input id="sName" type="text" autocomplete="given-name"></label></div>
       <div class="setrow"><div class="t">Take-home pay<small>per month, after tax</small></div><label class="field"><span class="cs">£</span><input id="sInc" type="number" inputmode="decimal" min="0" step="0.01"></label></div>
-      <div class="setrow"><div class="t">Payday<small>your pay cycle starts this day each month</small></div><label class="field"><span>Day</span><input id="sPay" type="number" inputmode="numeric" min="1" max="28"></label></div>
-      <div class="setrow"><div class="t">Big bill days<small id="bigHelp">Auto picks your heaviest days</small></div><div class="seg" id="bigSeg"><button type="button" data-big="auto">Auto</button><button type="button" data-big="fixed">Over an amount</button></div></div>
+      <div class="setrow"><div class="t">Payday<small>your cycle starts this day</small></div><label class="field"><span>Day</span><input id="sPay" type="number" inputmode="numeric" min="1" max="28"></label></div>
+      <div class="setrow"><div class="t">Big bill days<small id="bigHelp">Your heaviest days</small></div><div class="seg" id="bigSeg"><button type="button" data-big="auto">Auto</button><button type="button" data-big="fixed">Over an amount</button></div></div>
       <div class="setrow" id="bigAmtRow"><div class="t">Show days over</div><label class="field"><span class="cs">£</span><input id="sBig" type="number" inputmode="decimal" min="0" step="10"></label></div>
       <div class="setrow"><div class="t">Currency</div><label class="field" style="width:210px"><select id="sCur"></select></label></div>
-      <div class="setrow"><div class="t">Bank holidays<small>for working-day reminders</small></div><label class="field" style="width:210px"><select id="sReg"></select></label></div>
+      <div class="setrow"><div class="t">Bank holidays<small>for due-date reminders</small></div><label class="field" style="width:210px"><select id="sReg"></select></label></div>
     </section>
     <section class="card set">
       <div class="round" style="font-size:19px;font-weight:750">Appearance</div>
@@ -562,29 +561,27 @@ textarea.share{width:100%;min-height:160px;margin-top:10px;font:12.5px/1.5 ui-mo
     </section>
     <section class="card set">
       <div class="round" style="font-size:19px;font-weight:750">Backup</div>
-      <p class="hint" style="margin:0" id="backupNote">Your data lives only on this device. Export a backup now and then, and to move to another phone.</p>
+      <p class="hint" style="margin:0" id="backupNote"></p>
       <div class="setrow"><button class="btn primary" id="exportBtn" type="button">Export backup</button><button class="btn soft" id="importBtn" type="button">Import backup</button></div>
-      <div class="setrow"><div class="t">Spreadsheet copy<small>your bills as a CSV file for Excel, Numbers or Sheets</small></div><button class="btn sm" id="csvBtn" type="button">Export CSV</button></div>
+      <div class="setrow"><div class="t">Spreadsheet copy<small>CSV for Excel or Sheets</small></div><button class="btn sm" id="csvBtn" type="button">Export CSV</button></div>
       <div class="importbox" id="importBox" hidden></div>
     </section>
     <section class="card set">
       <div class="round" style="font-size:19px;font-weight:750">This cycle</div>
-      <div class="setrow"><div class="t">Reset ticks, skips, balance and payments<small>happens by itself on payday</small></div><button class="btn sm" id="resetCycle" type="button">Reset cycle</button></div>
-      <div class="setrow"><div class="t">Erase everything<small>removes all bills, people and settings from this device</small></div><button class="btn danger sm" id="eraseAll" type="button">Erase all data</button></div>
+      <div class="setrow"><div class="t">Reset this cycle<small>happens by itself on payday</small></div><button class="btn sm" id="resetCycle" type="button">Reset cycle</button></div>
+      <div class="setrow"><div class="t">Erase everything<small>from this device</small></div><button class="btn danger sm" id="eraseAll" type="button">Erase all data</button></div>
     </section>
     <section class="card help" id="help">
       <div class="round" style="font-size:19px;font-weight:750;margin-bottom:6px">How Tally works</div>
-      <details><summary>Pay cycles</summary><p>Tally follows your pay cycle, from payday to the day before your next payday, not the calendar month. Each payday it clears the ticks, skips, balance and money received, and one-off bills drop off. Your bills and people stay.</p></details>
-      <details><summary>Free to spend</summary><p>This is the balance you type in, minus every bill still to pay this cycle, plus money housemates still owe you. Until their money lands, it shows what you'd have <i>without</i> it too. Update your balance whenever you check your bank. Tally shows how old the number is.</p></details>
-      <details><summary>Your account, a joint account, or someone else's</summary><p>Each bill has <b>Comes out of</b>: your account, a joint account (switch it on under <b>People → Accounts</b>) or a housemate's account. Mix them however you like: rent from the joint account, your phone from yours, the broadband from your partner's. Tally works out every transfer. Housemates pay you back for bills from your account. Everyone pays their share into the joint account. You send your share to whoever's account a bill comes from. <b>Free to spend</b> takes off your own bills and the money you still need to move, and adds what you're owed. Use <b>Set aside</b> as a label for money you move out yourself, like a mortgage paid from another account.</p></details>
-      <details><summary>Splitting by income</summary><p>In <b>People → How you split</b>, choose <b>By income</b> and enter everyone's take-home pay. Each shared bill is then split in proportion. If you earn twice as much as your partner, you pay two-thirds and they pay one-third. A salary in a person's take-home estimate can fill this in for you. A custom % on a single bill always overrides it.</p></details>
-      <details><summary>Splitting bills</summary><p>Add people in <b>People</b>, then open any bill in <b>Bills</b> and tap their name under <b>Split with</b> to share it equally. Need a different split, like 60/40? Tick <b>Custom split %</b>. Bills come out of your account, and each person's card shows what they owe and when, with a <b>Share</b> button that sends them just their list.</p></details>
-      <details><summary>Skip, one-off and repeating bills</summary><p><b>Skip</b> leaves a bill out of this cycle only. A <b>one-off</b> (open the bill → This cycle only) is added for this cycle and then disappears. <b>Repeats</b> handles bills that come every 3, 6 or 12 months, like car tax or an annual subscription. They only count in the months they're due.</p></details>
-      <details><summary>How each bill is paid</summary><p>Open a bill and pick <b>Paid by</b>: Direct debit, Paid manually, PayPal, Cash or Other. It's optional. Bills you pay manually or in cash show an amber tag on the Now screen so you remember to pay them yourself.</p></details>
-      <details><summary>Set aside</summary><p>Use this for money you move out on payday, such as a mortgage paid from another account. It still counts as a bill, but it's tagged so you know it's handled.</p></details>
-      <details><summary>Weekends &amp; bank holidays</summary><p>When a bill date lands on a weekend or bank holiday, Tally shows the next working day, which is when direct debits usually leave. Choose your area under <b>Bank holidays</b> in the settings above.</p></details>
-      <details><summary>Your data &amp; backups</summary><p>Everything is stored only in this browser on this device. There's no account and nothing is uploaded. <b>Export backup</b> saves a file you can keep in iCloud or Google Drive, or import on another phone. Clearing your browser data or deleting the app removes your bills, so back up now and then.</p></details>
-      <details><summary>Install it like an app</summary><p><b>iPhone:</b> open in Safari → Share → Add to Home Screen (keep “Open as Web App” on). <b>Android:</b> Chrome menu → Install app. After that it opens full-screen and works with no signal. Tap ↻ at the top to get updates.</p></details>
+      <details><summary>Pay cycles</summary><p>Tally runs payday to payday. On payday, ticks, skips, balances and payments reset and one-off bills drop off.</p></details>
+      <details><summary>Free to spend</summary><p>Your balance, minus bills still to come out of your account and money you still need to move, plus what you're owed.</p></details>
+      <details><summary>Accounts</summary><p>Each bill can come out of your account, a joint account or someone else's (<b>Comes out of</b>). Tally works out who pays whom.</p></details>
+      <details><summary>Splitting by income</summary><p>Whoever earns more pays more. Earn twice as much and you pay two-thirds. Set it in <b>People → How you split</b>.</p></details>
+      <details><summary>Skip, one-off and repeating</summary><p><b>Skip</b> leaves a bill out this cycle. <b>This cycle only</b> adds a one-off. <b>Repeats</b> is for quarterly or yearly bills.</p></details>
+      <details><summary>Paid by &amp; Set aside</summary><p>Manual and cash bills get an amber tag so you remember to pay them. <b>Set aside</b> tags money you move out yourself, like a mortgage.</p></details>
+      <details><summary>Weekends &amp; bank holidays</summary><p>Bills due on a weekend or bank holiday show the next working day. Pick your area in <b>Bank holidays</b> above.</p></details>
+      <details><summary>Your data</summary><p>Stored only on this device. Export a backup now and then. Deleting the app or clearing browser data removes it.</p></details>
+      <details><summary>Install</summary><p><b>iPhone:</b> Safari → Share → Add to Home Screen. <b>Android:</b> Chrome ⋮ → Install app. Tap ↻ for updates.</p></details>
     </section>
     <p class="hint" style="text-align:center">Tally <span id="ver"></span> · works offline · no accounts, no tracking</p>
   </div>
@@ -604,7 +601,7 @@ textarea.share{width:100%;min-height:160px;margin-top:10px;font:12.5px/1.5 ui-mo
 <script>
 (function(){
 "use strict";
-var VERSION="2.3.0";
+var VERSION="2.3.1";
 var LS="tally:v1";
 
 /* ---------- reference data ---------- */
@@ -909,12 +906,12 @@ var SHARE_ICO='<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentC
 function installHTML(){
   if(installed()) return "";
   var pf=platform(), steps;
-  if(deferredInstall) return '<b class="t">📲 Add Tally to your Home Screen</b><p class="hint" style="margin:6px 0 0">It opens like an app and works with no signal.</p><button type="button" class="btn primary sm" data-install>Install Tally</button>';
+  if(deferredInstall) return '<b class="t">📲 Add Tally to your Home Screen</b><button type="button" class="btn primary sm" data-install>Install Tally</button>';
   if(pf==="ios") steps='<li>Tap the <b>Share</b> button '+SHARE_ICO+' in Safari\'s toolbar</li><li>Scroll down and tap <b>Add to Home Screen</b></li><li>Tap <b>Add</b>, then open Tally from your Home Screen</li>';
   else if(pf==="ios-other") steps='<li>Open this page in <b>Safari</b> (installing only works from Safari on iPhone)</li><li>Tap <b>Share</b> '+SHARE_ICO+' → <b>Add to Home Screen</b></li><li>Open Tally from your Home Screen</li>';
   else if(pf==="android") steps='<li>Tap Chrome\'s <b>⋮</b> menu (top right)</li><li>Tap <b>Install app</b> or <b>Add to Home screen</b></li><li>Open Tally from your Home Screen</li>';
   else steps='<li>On your phone, open this page and add it to your Home Screen</li><li>On a computer, Chrome and Edge show an <b>Install</b> icon in the address bar</li>';
-  return '<b class="t">📲 Add Tally to your Home Screen</b><ol>'+steps+'</ol><p class="hint" style="margin:6px 0 0">Then it opens full-screen and works with no signal.</p>';
+  return '<b class="t">📲 Add Tally to your Home Screen</b><ol>'+steps+'</ol>';
 }
 function renderInstall(){var h=installHTML(),w=$("wInstall");if(w){w.innerHTML=h;w.hidden=!h;}}
 document.addEventListener("click",function(e){var b=e.target.closest("[data-install]");if(!b||!deferredInstall)return;deferredInstall.prompt();deferredInstall.userChoice.finally(function(){deferredInstall=null;render();});});
@@ -977,7 +974,7 @@ function renderNow(k,now){
     ba.className="balat"+(age>=2?" old":"");
   } else ba.textContent="";
   var b=num(S.cycle.balance), fe=$("free"), fn=$("freeNote");
-  if(b===null){fe.textContent="—";fe.className="free num round";fn.textContent="Type in what's in your account to see what's free.";}
+  if(b===null){fe.textContent="—";fe.className="free num round";fn.textContent="Enter your balance to see this.";}
   else{
     var left=b-k.myUnpaid-k.outOwed, all=left+k.pending, lines=[];
     fe.textContent=gbp(all);
@@ -1225,7 +1222,7 @@ function billTable(rows,label,total){
 function meCard(k){
   if(!k.outgoing.length) return "";
   return '<section class="card pcard mecard" data-pid="me" style="--c:'+ME_COLOR+'">'
-    +'<div class="phead">'+av(S.settings.name||"You",ME_COLOR)+'<div style="flex:1"><div style="font-weight:750;font-size:17px">'+esc(S.settings.name||"You")+' (you)</div><div class="muted" style="font-size:12.5px">Money you move to other accounts this cycle</div></div></div>'
+    +'<div class="phead">'+av(S.settings.name||"You",ME_COLOR)+'<div style="flex:1"><div style="font-weight:750;font-size:17px">'+esc(S.settings.name||"You")+' (you)</div><div class="muted" style="font-size:12.5px">Money you move this cycle</div></div></div>'
     +k.outgoing.map(function(f){return flowBlock(f)+billTable(f.bills,"You",f.amount);}).join("")
     +'</section>';
 }
@@ -1242,15 +1239,15 @@ function renderPeople(k,now){
       +(p.payRule==="day"?'<label class="field" style="width:110px"><span>Day</span><input type="number" inputmode="numeric" min="1" max="31" data-pf="payDay" value="'+p.payDay+'"></label>':'')+'</div>'
       +(byIncome()?'<div class="prow2"><label class="field" style="flex:1 1 100%"><span>Take-home '+SYM()+'/month</span><input type="number" inputmode="decimal" min="0" step="0.01" data-pf="income" value="'+(+p.income>0?p.income:"")+'" placeholder="'+(takeHome(p)?"≈ "+r2(takeHome(p).net/12)+" estimated":"for splitting by income")+'"></label></div>':'')
       +fl.filter(function(f){return f.from!=="me";}).map(flowBlock).join("")
-      +(fl.some(function(f){return f.from==="me";})?'<div class="pnote">You send '+esc(p.name)+' money for bills from their account — see your card above.</div>':'')
+      +(fl.some(function(f){return f.from==="me";})?'<div class="pnote">You send '+esc(p.name)+' money too. See your card above.</div>':'')
       +(x.bills.length?billTable(x.bills,p.name,x.share)
         +'<div class="prow2"><button type="button" class="btn soft" data-share="'+p.id+'">Share with '+esc(p.name)+'</button></div><textarea class="share" data-sharetext="'+p.id+'" readonly hidden></textarea>'
-        :'<p class="hint">No bills shared with '+esc(p.name)+' yet. Open a bill in <b>Bills</b> and tap their name under Split with.</p>')
+        :'<p class="hint">No shared bills yet. Open a bill and tap their name under <b>Split with</b>.</p>')
       +(region()==="none"?'':'<details class="pay"'+(th?" open":"")+'><summary>Estimated take-home (UK)</summary>'
       +'<div class="prow2"><label class="field" style="flex:1 1 160px"><span>Salary '+SYM()+'/yr</span><input type="number" inputmode="decimal" min="0" step="100" data-pf="salary" value="'+(p.salary||"")+'" placeholder="0"></label>'
       +'<label class="field" style="width:130px"><span>Pension %</span><input type="number" inputmode="decimal" min="0" max="100" step="0.5" data-pf="pension" value="'+p.pension+'"></label></div>'
       +'<div data-th="'+p.id+'"></div>'
-      +'<p class="hint">Rough guide using 2026/27 England rates: £12,570 tax-free, 20% basic tax, 8% National Insurance, pension on earnings above £6,240. Standard tax code, no student loan'+(region()==="sco"?'. Scottish income tax bands differ slightly, so treat this as approximate':'')+'. Not included when you share.</p></details>')
+      +'<p class="hint">Rough guide: 2026/27 UK rates, standard tax code, no student loan'+(region()==="sco"?' (Scottish bands differ slightly)':'')+'. Not shared.</p></details>')
       +'</section>';
   }).join("")||'<div class="empty">No one else yet. Tap <b>+ Add a person</b> to add a partner or housemate.</div>';
   paintPeopleLive(k);
@@ -1264,7 +1261,7 @@ function paintPeopleLive(k){
   S.people.forEach(function(p){
     var x=k.per[p.id], th=takeHome(p), el=document.querySelector('[data-th="'+p.id+'"]');
     if(el){
-      if(!th){el.innerHTML='<p class="hint">Add a salary to estimate their monthly take-home.</p>';}
+      if(!th){el.innerHTML='<p class="hint">Add a salary to estimate it.</p>';}
       else{var m=function(v){return gbp(v/12);},net=th.net/12;
         el.innerHTML='<div style="margin-top:10px"><span class="netbig num round">≈ '+gbp(net)+'</span> <span class="muted" style="font-size:13px">a month</span></div>'
           +'<div class="payrows"><div><span>Gross</span><span class="num">'+m(th.gross)+'</span></div><div><span>Income tax</span><span class="num">−'+m(th.tax)+'</span></div><div><span>National Insurance</span><span class="num">−'+m(th.ni)+'</span></div><div><span>Pension</span><span class="num">−'+m(th.pens)+'</span></div></div>'
@@ -1294,12 +1291,12 @@ function renderSettings(){
   [["sName","name"],["sInc","income"],["sPay","payday"],["sBig","big"]].forEach(function(f){var i=$(f[0]);if(document.activeElement!==i)i.value=S.settings[f[1]];});
   document.querySelectorAll("[data-big]").forEach(function(b){b.classList.toggle("on",b.getAttribute("data-big")===S.settings.bigMode);});
   $("bigAmtRow").hidden=S.settings.bigMode!=="fixed";
-  $("bigHelp").textContent=S.settings.bigMode==="fixed"?"Only days over your amount":"Your 3 heaviest days, plus any day with 10%+ of the cycle's bills";
+  $("bigHelp").textContent=S.settings.bigMode==="fixed"?"Days over your amount":"Your heaviest days";
   fillSelect($("sCur"),CURRENCIES,S.settings.currency); fillSelect($("sReg"),REGIONS,S.settings.region);
   Array.prototype.forEach.call(document.querySelectorAll("[data-theme-set]"),function(b){b.classList.toggle("on",b.getAttribute("data-theme-set")===S.settings.theme);});
   $("ver").textContent="v"+VERSION;
   var le=S.meta.lastExport;
-  $("backupNote").innerHTML="Your data lives only on this device. "+(le?"Last backup: <b>"+new Date(le).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})+"</b>.":"<b>No backup yet</b> — export one so you can't lose your bills.");
+  $("backupNote").innerHTML="Your data is only on this device. "+(le?"Last backup: <b>"+new Date(le).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})+"</b>":"<b>No backup yet.</b>");
 }
 
 /* ---------- actions ---------- */
@@ -1447,7 +1444,7 @@ $("splitBody").addEventListener("input",function(e){var t=e.target,id=t.getAttri
   $("splitSum").textContent=sp.ok?"By income · "+sp.ids.map(function(i){return (i==="me"?(S.settings.name||"You"):person(i).name)+" "+Math.round(sp.w[i]/sp.tot*100)+"%";}).join(" · "):"By income · add everyone's take-home";});
 $("splitBody").addEventListener("focusout",function(){setTimeout(function(){var a=document.activeElement;if(!a||!a.closest||!a.closest("#splitBody"))render();},0);});
 $("hasJoint").addEventListener("change",function(e){S.settings.joint=e.target.checked;if(!S.settings.joint&&S.settings.defAcct==="joint")S.settings.defAcct="me";commit();
-  if(S.settings.joint)toast("Joint account added — set bills to come out of it in Bills");});
+  if(S.settings.joint)toast("Joint account on — pick it per bill in Bills");});
 $("jointNameIn").addEventListener("change",function(e){S.settings.jointName=e.target.value.trim().slice(0,30)||"Joint account";commit();});
 $("defAcct").addEventListener("change",function(e){S.settings.defAcct=e.target.value;commit();});
 $("moveBtn").addEventListener("click",function(){var to=$("moveTo").value,before=clone(S.bills),n=0;
@@ -1550,7 +1547,7 @@ $("wStart").addEventListener("click",function(){
   if(pn){S.people.push({id:uid("p"),name:pn,color:PCOLORS[0],payRule:"lastFri",payDay:1,salary:0,pension:5,income:r2(Math.max(0,num($("wPInc").value)||0))});
     S.settings.splitMode=$("wSplit").value==="income"?"income":"equal";}
   rollCycle(); commit();
-  if(wm==="send"){setTab("people");toast("Add them here, then choose which bills come out of their account");}
+  if(wm==="send"){setTab("people");toast("Add who pays, then set bills to their account");}
   else {setTab("bills");toast("Welcome! Add your first bill");}
 });
 fillSelect($("wCur"),CURRENCIES,"GBP"); fillSelect($("wReg"),REGIONS,"ew");
@@ -1579,7 +1576,7 @@ $("wSample").addEventListener("click",function(){
     {id:"car",name:"Car insurance",amount:46,day:27,cat:"car",split:[]},
     {id:"tvl",name:"TV licence",amount:174.5,day:10,cat:"home",split:["p_sam","p_alex"],every:12,from:new Date().getMonth()}
   ];
-  rollCycle(); commit(); setTab("now"); toast("Example data loaded — erase it in Settings any time");
+  rollCycle(); commit(); setTab("now"); toast("Example data loaded — erase it in Settings");
 });
 
 // Nav
@@ -1623,7 +1620,7 @@ function whatsNew(){
   var older=!seen&&S.meta.created&&Date.now()-S.meta.created>864e5;   // people who used Tally before this notice existed
   if((seen&&seen.split(".")[0]!==VERSION.split(".")[0])||older) setTimeout(function(){toast("Welcome to Tally "+VERSION.split(".")[0]+": joint accounts, a tidier bills list and more",function(){setTab("people");},"See");},600);
 }
-if(loadError){toast("Couldn't read your saved data — it's been kept safe. Tap ↻ to try again.");}
+if(loadError){toast("Couldn't read your data — it's kept safe. Tap ↻ to retry.");}
 if(S){rollCycle();save();}
 if(["now","bills","people","sum","settings"].indexOf(tab)<0) tab="now";
 setTab(tab);
