@@ -60,6 +60,9 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manip
 .iconbtn.on{color:var(--ink);border-color:var(--accent)}
 .iconbtn .badge{position:absolute;top:7px;right:7px;width:8px;height:8px;border-radius:50%;background:var(--pink);box-shadow:0 0 0 2px var(--card)}
 @media(max-width:520px){.top .pill .lbl{display:none}.brand .sub{display:none}}
+@media(max-width:370px){.top{gap:6px}.topr{gap:5px}.brand{gap:7px}.brand img{width:32px;height:32px;border-radius:9px}.brand h1{font-size:21px}
+  .pill{padding:5px 9px;font-size:12px;gap:5px}.iconbtn{width:36px;height:36px;border-radius:11px}.iconbtn svg{width:18px;height:18px}.iconbtn .badge{top:5px;right:5px}}
+@media(max-width:340px){.pill .dot{display:none}}
 
 /* bottom nav */
 .nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));z-index:40;display:flex;gap:4px;padding:6px;border-radius:22px;background:color-mix(in srgb,var(--card) 82%,transparent);border:1px solid var(--hair2);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);box-shadow:0 12px 40px rgba(0,0,0,.35);width:min(440px,calc(100% - 24px))}
@@ -78,7 +81,7 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manip
 .hint{font-size:12.5px;color:var(--faint);line-height:1.5;margin:10px 0 0}
 .hint b{color:var(--muted)}
 .good{color:var(--good)} .warn{color:var(--warn)} .bad{color:var(--bad)}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:12px;padding:10px 15px;font-size:14px;font-weight:650;border:1px solid var(--hair2);background:var(--card2);color:var(--ink)}
+.btn{white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:12px;padding:10px 15px;font-size:14px;font-weight:650;border:1px solid var(--hair2);background:var(--card2);color:var(--ink)}
 .btn.primary{border:none;background:var(--grad);color:#fff;box-shadow:0 6px 18px rgba(236,72,153,.3)}
 .btn.soft{background:var(--accent-wash);border-color:transparent;color:var(--accent-ink)}
 .btn.good{background:var(--good-wash);border-color:transparent;color:var(--good)}
@@ -97,7 +100,7 @@ select.in{padding:8px 9px;font-size:14px}
 .chk{display:inline-flex;align-items:center;gap:7px;font-size:13px;color:var(--muted);cursor:pointer;white-space:nowrap}
 .chk input{width:17px;height:17px;margin:0;accent-color:var(--pink)}
 .seg{display:inline-flex;background:var(--card2);border:1px solid var(--hair);border-radius:12px;padding:3px}
-.seg button{border:none;background:none;color:var(--muted);font-size:13px;font-weight:650;padding:7px 12px;border-radius:9px}
+.seg button{white-space:nowrap;border:none;background:none;color:var(--muted);font-size:13px;font-weight:650;padding:7px 12px;border-radius:9px}
 .seg button.on{background:var(--card3);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.2)}
 .bar{height:9px;border-radius:999px;background:var(--card3);overflow:hidden}
 .bar i{display:block;height:100%;width:0;background:var(--grad);border-radius:999px;transition:width .4s ease}
@@ -200,25 +203,55 @@ i.cs{font-style:normal}
 .bill.leaving{opacity:0;transform:translateX(14px)}
 .morelink{display:block;margin:14px auto 0;border:none;background:none;color:var(--accent-ink);font-size:13px;font-weight:700;padding:6px 10px}
 
-/* bills editor */
+/* bills editor: compact list, tap to open */
+.bbar{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:2px 4px 10px}
+.btools{display:flex;gap:8px;align-items:center;margin:0 0 10px}
+.btools .seg button{padding:7px 9px;font-size:12.5px}
+.btools .find{flex:1 1 auto;min-width:0}
+.btools .find span{font-size:16px}
+@media(max-width:370px){.btools{flex-wrap:wrap}.btools .find{flex:1 1 100%}.btools .seg{width:100%}.btools .seg button{flex:1}}
+@media(max-width:370px){.egrid .field:has(select){grid-column:1/-1}}
 .brows{background:var(--card);border:1px solid var(--hair);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden}
-.brow{display:grid;grid-template-columns:1fr 112px 82px auto auto;gap:8px;align-items:center;padding:10px 12px;border-top:1px solid var(--hair);border-left:4px solid var(--c,transparent)}
+.brow{border-top:1px solid var(--hair);border-left:4px solid var(--c,transparent)}
 .brow:first-child{border-top:none}
-.brow.once{background:color-mix(in srgb,var(--warn-wash) 70%,transparent)}
-.brow .in.name{font-weight:650}
-.who{display:flex;gap:4px;flex-wrap:wrap}
-.who button{border:2px solid transparent;border-radius:50%;padding:0;background:none;opacity:.35;filter:grayscale(.6);transition:all .15s}
-.who button.on{opacity:1;filter:none;border-color:var(--ink)}
-.who button .av{width:26px;height:26px;font-size:12px}
-.morebtn{border:1.5px solid transparent;background:none;color:var(--muted);font-size:18px;line-height:1;border-radius:10px;padding:6px 9px}
-.brow.open .morebtn{border-color:var(--hair2);color:var(--ink)}
-.extra{display:none;grid-column:1/-1;gap:10px;flex-wrap:wrap;align-items:center;padding-top:4px}
-.brow.open .extra{display:flex}
-.extra .note{flex:1 1 220px}
-.customs{display:flex;gap:8px;flex-wrap:wrap;align-items:center;width:100%;padding:10px;border-radius:12px;background:var(--card2)}
+.brow.once{background:color-mix(in srgb,var(--warn-wash) 60%,transparent)}
+.brow.offc .bhead{opacity:.55}
+.bhead{display:grid;grid-template-columns:36px 1fr auto 12px;gap:10px;align-items:center;width:100%;text-align:left;background:none;border:none;color:inherit;padding:7px 10px 7px 9px}
+@media(hover:hover){.bhead:hover{background:var(--card2)}}
+.bday{display:flex;align-items:baseline;justify-content:center;gap:1px;background:var(--card2);border-radius:9px;padding:5px 0;line-height:1}
+.bday b{font-size:15px;font-weight:800}
+.bday small{font-size:9.5px;color:var(--faint);font-weight:700}
+.binfo{min-width:0;display:flex;flex-direction:column;gap:2px}
+.bname{font-weight:650;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bmeta{display:flex;align-items:center;gap:5px;font-size:11.5px;color:var(--faint);white-space:nowrap;overflow:hidden}
+.bmeta .dotc{width:7px;height:7px;border-radius:2px;flex:none}
+.bmeta .chip{margin-right:0;font-size:9.5px;padding:1px 5px}
+.avs{display:inline-flex;margin-left:2px}
+@media(max-width:520px){.bmeta:has(.chip) .clabel{display:none}}
+.avs .av{width:16px;height:16px;font-size:8.5px;margin-left:-3px;box-shadow:0 0 0 1.5px var(--card)}
+.avs .av:first-child{margin-left:0}
+.bamt{text-align:right;font-weight:750;font-size:14.5px;white-space:nowrap}
+.bamt small{display:block;font-size:10.5px;color:var(--faint);font-weight:600}
+.chev{color:var(--faint);font-size:20px;line-height:1;transition:transform .2s}
+.brow.open{background:var(--card2)}
+.brow.open .chev{transform:rotate(90deg);color:var(--ink)}
+.brow.open .bhead{border-bottom:1px solid var(--hair)}
+.bbody{padding:12px 12px 14px}
+.egrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.egrid .wide{grid-column:1/-1}
+.egrid .field>span{min-width:max-content}
+.egrid .field select{text-overflow:ellipsis}
+.ef{margin-top:12px}
+.who{display:flex;gap:6px;flex-wrap:wrap}
+.who button{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--hair2);border-radius:999px;padding:3px 10px 3px 3px;background:var(--card);color:var(--muted);font-size:13px;font-weight:650;opacity:.7}
+.who button.on{opacity:1;border-color:var(--ink);color:var(--ink)}
+.who button .av{width:24px;height:24px;font-size:11px}
+.customs{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px;padding:10px;border-radius:12px;background:var(--card)}
 .customs .field input{width:56px}
 .customs .me{font-size:12.5px;color:var(--muted)}
-@media(max-width:600px){.brow{grid-template-columns:1fr 1fr auto}.brow .in.name{grid-column:1/-1}.brow .who{grid-column:1/3}.brow .morebtn{grid-column:3;grid-row:3}}
+.eopts{display:flex;gap:8px 16px;flex-wrap:wrap;margin-top:12px}
+.eact{display:flex;justify-content:space-between;gap:8px;margin-top:14px}
+@media(min-width:700px){.egrid{grid-template-columns:repeat(4,minmax(0,1fr))}.egrid .wide{grid-column:span 2}.egrid .wide:last-child{grid-column:1/-1}}
 
 /* people */
 .pcard{border-left:5px solid var(--c)}
@@ -242,6 +275,7 @@ i.cs{font-style:normal}
 .tr.tot{background:var(--card2);font-weight:750}
 .tr .their{color:var(--c);font-weight:750}
 @media(max-width:420px){.tr{grid-template-columns:1fr 32px 72px 74px;gap:6px;padding:8px 10px;font-size:13px}}
+@media(max-width:370px){.tr{grid-template-columns:1fr 66px 66px;font-size:12.5px}.tr>span:nth-child(2){display:none}}
 details.pay{margin-top:14px;border-top:1px solid var(--hair);padding-top:12px}
 details.pay summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:14px}
 details.pay summary::-webkit-details-marker{display:none}
@@ -381,11 +415,14 @@ textarea.share{width:100%;min-height:160px;margin-top:10px;font:12.5px/1.5 ui-mo
 
   <!-- BILLS -->
   <div data-pane="bills" hidden>
-    <section class="card">
-      <div class="setrow"><div><div class="round" style="font-size:19px;font-weight:750">Your bills</div><div class="muted" style="font-size:13px" id="billsTot">—</div></div>
-        <button class="btn primary sm" id="addBill" type="button">+ Add a bill</button></div>
-      <p class="hint">Edit names, amounts and days straight in the list. Tap a person's initial to split a bill with them (equal shares). Tap ⋯ for category, note, how it's paid, custom split %, repeats, one-off or delete.</p>
-    </section>
+    <div class="bbar">
+      <div><div class="round" style="font-size:20px;font-weight:800">Your bills</div><div class="muted" style="font-size:12.5px" id="billsTot">—</div></div>
+      <button class="btn primary sm" id="addBill" type="button">+ Add</button>
+    </div>
+    <div class="btools">
+      <label class="field find"><span>⌕</span><input id="billFind" type="search" placeholder="Search bills" aria-label="Find a bill" autocomplete="off"></label>
+      <div class="seg" role="group" aria-label="Sort bills"><button type="button" data-bsort="date">Date</button><button type="button" data-bsort="amount">Amount</button><button type="button" data-bsort="name">A–Z</button></div>
+    </div>
     <div id="billRows" class="brows"></div>
   </div>
 
@@ -394,7 +431,7 @@ textarea.share{width:100%;min-height:160px;margin-top:10px;font:12.5px/1.5 ui-mo
     <section class="card">
       <div class="setrow"><div><div class="round" style="font-size:19px;font-weight:750">Household</div><div class="muted" style="font-size:13px" id="peopleTot">—</div></div>
         <button class="btn primary sm" id="addPerson" type="button">+ Add a person</button></div>
-      <p class="hint">Bills leave <b>your</b> account; everyone else pays you their share. Add each housemate or partner, then pick which bills they split in the Bills tab.</p>
+      <p class="hint">Bills leave <b>your</b> account; everyone else pays you their share. Add each housemate or partner, then open a bill in Bills to split it with them.</p>
     </section>
     <div id="peopleList"></div>
   </div>
@@ -452,11 +489,11 @@ textarea.share{width:100%;min-height:160px;margin-top:10px;font:12.5px/1.5 ui-mo
       <div class="round" style="font-size:19px;font-weight:750;margin-bottom:6px">How Tally works</div>
       <details><summary>Pay cycles</summary><p>Tally follows your pay cycle, from payday to the day before your next payday, not the calendar month. Each payday it clears the ticks, skips, balance and money received, and one-off bills drop off. Your bills and people stay.</p></details>
       <details><summary>Free to spend</summary><p>This is the balance you type in, minus every bill still to pay this cycle, plus money housemates still owe you. Until their money lands, it shows what you'd have <i>without</i> it too. Update your balance whenever you check your bank. Tally shows how old the number is.</p></details>
-      <details><summary>Splitting bills</summary><p>Add people in <b>People</b>, then tap their initials on any bill in <b>Bills</b> to share it equally. Need a different split, like 60/40? Tap ⋯ and choose <b>Custom split %</b>. Bills come out of your account, and each person's card shows what they owe and when, with a <b>Share</b> button that sends them just their list.</p></details>
-      <details><summary>Skip, one-off and repeating bills</summary><p><b>Skip</b> leaves a bill out of this cycle only. A <b>one-off</b> (⋯ → This cycle only) is added for this cycle and then disappears. <b>Repeats</b> (⋯) handles bills that come every 3, 6 or 12 months, like car tax or an annual subscription. They only count in the months they're due.</p></details>
-      <details><summary>How each bill is paid</summary><p>Tap ⋯ on a bill and pick <b>Paid by</b>: Direct debit, Paid manually, PayPal, Cash or Other. It's optional. Bills you pay manually or in cash show an amber tag on the Now screen so you remember to pay them yourself.</p></details>
+      <details><summary>Splitting bills</summary><p>Add people in <b>People</b>, then open any bill in <b>Bills</b> and tap their name under <b>Split with</b> to share it equally. Need a different split, like 60/40? Tick <b>Custom split %</b>. Bills come out of your account, and each person's card shows what they owe and when, with a <b>Share</b> button that sends them just their list.</p></details>
+      <details><summary>Skip, one-off and repeating bills</summary><p><b>Skip</b> leaves a bill out of this cycle only. A <b>one-off</b> (open the bill → This cycle only) is added for this cycle and then disappears. <b>Repeats</b> handles bills that come every 3, 6 or 12 months, like car tax or an annual subscription. They only count in the months they're due.</p></details>
+      <details><summary>How each bill is paid</summary><p>Open a bill and pick <b>Paid by</b>: Direct debit, Paid manually, PayPal, Cash or Other. It's optional. Bills you pay manually or in cash show an amber tag on the Now screen so you remember to pay them yourself.</p></details>
       <details><summary>Set aside</summary><p>Use this for money you move out on payday, such as a mortgage paid from another account. It still counts as a bill, but it's tagged so you know it's handled.</p></details>
-      <details><summary>Weekends &amp; bank holidays</summary><p>When a bill date lands on a weekend or bank holiday, Tally shows the next working day, which is when direct debits usually leave. Choose your area under <b>Bank holidays</b> below.</p></details>
+      <details><summary>Weekends &amp; bank holidays</summary><p>When a bill date lands on a weekend or bank holiday, Tally shows the next working day, which is when direct debits usually leave. Choose your area under <b>Bank holidays</b> in the settings above.</p></details>
       <details><summary>Your data &amp; backups</summary><p>Everything is stored only in this browser on this device. There's no account and nothing is uploaded. <b>Export backup</b> saves a file you can keep in iCloud or Google Drive, or import on another phone. Clearing your browser data or deleting the app removes your bills, so back up now and then.</p></details>
       <details><summary>Install it like an app</summary><p><b>iPhone:</b> open in Safari → Share → Add to Home Screen. <b>Android:</b> Chrome menu → Install app. After that it opens full-screen and works with no signal. Tap ↻ at the top to get updates.</p></details>
     </section>
@@ -478,7 +515,7 @@ textarea.share{width:100%;min-height:160px;margin-top:10px;font:12.5px/1.5 ui-mo
 <script>
 (function(){
 "use strict";
-var VERSION="1.2.0";
+var VERSION="1.3.0";
 var LS="tally:v1";
 
 /* ---------- reference data ---------- */
@@ -866,36 +903,58 @@ function renderList(k,now){
 
 /* Bills editor */
 function catOpts(sel){return Object.keys(CATS).map(function(k){return '<option value="'+k+'"'+(k===sel?" selected":"")+'>'+CATS[k].label+'</option>';}).join("");}
-var openRows={};
 function billsTotText(k){var rep=S.bills.some(function(b){return b.every>1;});
-  return S.bills.length+" bills · this cycle <b class=\"num\">"+gbp(sumAmt(current()))+"</b>"+(rep?" · average month <b class=\"num\">"+gbp(k.avgMonth)+"</b>":"")+(S.people.length?" · your share <b class=\"num\">"+gbp(k.mine)+"</b>":"");}
-function everyOpts(v){return [[1,"Every month"],[2,"Every 2 months"],[3,"Every 3 months"],[4,"Every 4 months"],[6,"Every 6 months"],[12,"Once a year"]].map(function(o){return '<option value="'+o[0]+'"'+((v||1)===o[0]?" selected":"")+'>'+o[1]+'</option>';}).join("");}
+  return S.bills.length+" bills · <b class=\"num\">"+gbp(sumAmt(current()))+"</b> this cycle"+(rep?" · avg <b class=\"num\">"+gbp(k.avgMonth)+"</b>/mo":"")+(S.people.length?" · yours <b class=\"num\">"+gbp(k.mine)+"</b>":"");}
+function everyOpts(v){return [[1,"Monthly"],[2,"2-monthly"],[3,"Quarterly"],[4,"4-monthly"],[6,"6-monthly"],[12,"Yearly"]].map(function(o){return '<option value="'+o[0]+'"'+((v||1)===o[0]?" selected":"")+'>'+o[1]+'</option>';}).join("");}
 function monthOpts(v){return MONTHS.map(function(m,i){return '<option value="'+i+'"'+(i===v?" selected":"")+'>'+m+'</option>';}).join("");}
+var openBill=null, billSort=lsGet("tally:billsort")||"date", billFind="";
 function renderBills(k){
   $("billsTot").innerHTML=billsTotText(k);
+  document.querySelectorAll("[data-bsort]").forEach(function(b){b.classList.toggle("on",b.getAttribute("data-bsort")===billSort);});
   var ae=document.activeElement; if(ae&&ae.closest&&ae.closest("#billRows")) return; // don't redraw under your fingers
-  var list=S.bills.slice().sort(function(a,b){return rank(a.day)-rank(b.day)||b.amount-a.amount;});
+  var q=billFind.trim().toLowerCase();
+  var list=S.bills.filter(function(b){return !q||b.name.toLowerCase().indexOf(q)>=0;});
+  list.sort(billSort==="amount"?function(a,b){return b.amount-a.amount;}:billSort==="name"?function(a,b){return a.name.localeCompare(b.name);}:function(a,b){return rank(a.day)-rank(b.day)||b.amount-a.amount;});
   $("billRows").innerHTML=list.length?list.map(function(b){
-    var c=CATS[b.cat]||CATS.other;
-    var who=S.people.length?'<div class="who">'+S.people.map(function(p){var on=b.split.indexOf(p.id)>=0;return '<button type="button" class="'+(on?"on":"")+'" data-who="'+p.id+'" aria-pressed="'+on+'" title="Split with '+esc(p.name)+'">'+av(p.name,p.color)+'</button>';}).join("")+'</div>':'<div class="who faint" style="font-size:12px">—</div>';
+    var c=CATS[b.cat]||CATS.other, open=openBill===b.id, sh=shares(b), due=active(b);
+    // --- collapsed summary line
+    var tags=[];
+    if(b.pay) tags.push('<span class="chip pay'+((b.pay==="manual"||b.pay==="cash")?" act":"")+'">'+PAYWAYS[b.pay]+'</span>');
+    if(b.every>1) tags.push('<span class="chip rep">'+(b.every===12?"Yearly · "+MONTHS[b.from]:"Every "+b.every+" mo")+'</span>');
+    if(b.once) tags.push('<span class="chip once">One-off</span>');
+    if(b.setAside) tags.push('<span class="chip aside">Set aside</span>');
+    var avs=b.split.map(function(id){var p=person(id);return p?av(p.name,p.color,' title="'+esc(p.name)+'"'):"";}).join("");
+    var head='<button type="button" class="bhead" data-toggle aria-expanded="'+open+'">'
+      +'<span class="bday"><b>'+b.day+'</b><small>'+suf(b.day)+'</small></span>'
+      +'<span class="binfo"><span class="bname">'+esc(b.name)+'</span>'
+      +'<span class="bmeta">'+'<i class="dotc" style="background:'+c.color+'"></i><span class="clabel">'+c.label+'</span>'+(avs?'<span class="avs">'+avs+'</span>':'')+tags.join("")+'</span></span>'
+      +'<span class="bamt num">'+gbp(b.amount)+(b.split.length?'<small>you '+gbp(b.amount*sh.me)+'</small>':(b.every>1&&!due?'<small>not this cycle</small>':''))+'</span>'
+      +'<span class="chev" aria-hidden="true">›</span></button>';
+    if(!open) return '<div class="brow'+(b.once?" once":"")+(due?"":" offc")+'" data-id="'+b.id+'" style="--c:'+c.color+'">'+head+'</div>';
+    // --- expanded editor
+    var who=S.people.length?'<div class="ef"><span class="lbl">Split with</span><div class="who">'+S.people.map(function(p){var on=b.split.indexOf(p.id)>=0;return '<button type="button" class="'+(on?"on":"")+'" data-who="'+p.id+'" aria-pressed="'+on+'">'+av(p.name,p.color)+'<span>'+esc(p.name)+'</span></button>';}).join("")+'</div></div>':'';
     var cust="";
-    if(b.custom&&b.split.length){var sh=shares(b);cust='<div class="customs">'+b.split.map(function(id){var p=person(id);if(!p)return"";return '<label class="field">'+av(p.name,p.color)+'<input type="number" inputmode="decimal" min="0" max="100" step="1" data-cust="'+id+'" value="'+(+b.custom[id]||0)+'"><span>%</span></label>';}).join("")+'<span class="me">You pay '+Math.round(sh.me*100)+'% · '+gbp(b.amount*sh.me)+'</span></div>';}
-    return '<div class="brow'+(b.once?" once":"")+(openRows[b.id]?" open":"")+'" data-id="'+b.id+'" style="--c:'+c.color+'">'
-      +'<input class="in name" data-f="name" value="'+esc(b.name)+'" aria-label="Bill name">'
+    if(b.custom&&b.split.length){cust='<div class="customs">'+b.split.map(function(id){var p=person(id);if(!p)return"";return '<label class="field">'+av(p.name,p.color)+'<input type="number" inputmode="decimal" min="0" max="100" step="1" data-cust="'+id+'" value="'+(+b.custom[id]||0)+'"><span>%</span></label>';}).join("")+'<span class="me">You pay '+Math.round(sh.me*100)+'% · '+gbp(b.amount*sh.me)+'</span></div>';}
+    return '<div class="brow open'+(b.once?" once":"")+'" data-id="'+b.id+'" style="--c:'+c.color+'">'+head
+      +'<div class="bbody">'
+      +'<div class="egrid">'
+      +'<label class="field wide"><span>Name</span><input data-f="name" value="'+esc(b.name)+'" aria-label="Bill name"></label>'
       +'<label class="field"><span>'+SYM()+'</span><input data-f="amount" type="number" inputmode="decimal" min="0" step="0.01" value="'+b.amount+'" aria-label="Amount"></label>'
       +'<label class="field"><span>Day</span><input data-f="day" type="number" inputmode="numeric" min="1" max="31" value="'+b.day+'" aria-label="Day of month"></label>'
-      +who+'<button type="button" class="morebtn" data-more aria-label="More options">⋯</button>'
-      +(b.every>1?'<div class="rep">↻ '+repeatsText(b)+(active(b)?" — due this cycle":" — not due this cycle")+'</div>':'')
-      +'<div class="extra"><select class="in" data-f="cat" aria-label="Category">'+catOpts(b.cat)+'</select>'
-      +'<input class="in note" data-f="note" value="'+esc(b.note||"")+'" placeholder="Note (optional)" aria-label="Note">'
-      +'<label class="chk"><input type="checkbox" data-f="once"'+(b.once?" checked":"")+'> This cycle only</label>'
-      +'<label class="field" style="flex:0 1 auto"><span>Paid by</span><select data-f="pay"><option value="">—</option>'+Object.keys(PAYWAYS).map(function(k){return '<option value="'+k+'"'+(b.pay===k?" selected":"")+'>'+PAYWAYS[k]+'</option>';}).join("")+'</select></label>'
-      +'<label class="field" style="flex:0 1 auto"><span>Repeats</span><select data-f="every">'+everyOpts(b.every)+'</select></label>'
-      +(b.every>1?'<label class="field" style="flex:0 1 auto"><span>'+(b.every===12?"In":"Starting")+'</span><select data-f="from">'+monthOpts(b.from)+'</select></label>':'')
+      +'<label class="field wide"><span>Category</span><select data-f="cat">'+catOpts(b.cat)+'</select></label>'
+      +'<label class="field"><span>Paid by</span><select data-f="pay"><option value="">—</option>'+Object.keys(PAYWAYS).map(function(k){return '<option value="'+k+'"'+(b.pay===k?" selected":"")+'>'+PAYWAYS[k]+'</option>';}).join("")+'</select></label>'
+      +'<label class="field"><span>Repeats</span><select data-f="every">'+everyOpts(b.every)+'</select></label>'
+      +(b.every>1?'<label class="field wide"><span>'+(b.every===12?"Due in":"First due in")+'</span><select data-f="from">'+monthOpts(b.from)+'</select></label>':'')
+      +'<label class="field wide"><span>Note</span><input data-f="note" value="'+esc(b.note||"")+'" placeholder="optional" aria-label="Note"></label>'
+      +'</div>'
+      +(b.every>1?'<p class="hint" style="margin:8px 2px 0">↻ '+repeatsText(b)+(due?" — due this cycle":" — not due this cycle")+'</p>':'')
+      +who+cust
+      +'<div class="eopts"><label class="chk"><input type="checkbox" data-f="once"'+(b.once?" checked":"")+'> This cycle only</label>'
       +'<label class="chk"><input type="checkbox" data-f="setAside"'+(b.setAside?" checked":"")+'> Set aside</label>'
-      +(b.split.length?'<label class="chk"><input type="checkbox" data-f="custom"'+(b.custom?" checked":"")+'> Custom split %</label>':'')
-      +'<button type="button" class="btn danger sm" data-del="'+b.id+'">Delete</button>'+cust+'</div></div>';
-  }).join(""):'<div class="empty" style="border:none">No bills yet. Tap <b>+ Add a bill</b>.</div>';
+      +(b.split.length?'<label class="chk"><input type="checkbox" data-f="custom"'+(b.custom?" checked":"")+'> Custom split %</label>':'')+'</div>'
+      +'<div class="eact"><button type="button" class="btn danger sm" data-del="'+b.id+'">Delete</button><button type="button" class="btn soft sm" data-toggle>Done</button></div>'
+      +'</div></div>';
+  }).join(""):'<div class="empty" style="border:none">'+(S.bills.length?"No bills match “"+esc(billFind)+"”.":"No bills yet. Tap <b>+ Add a bill</b>.")+'</div>';
 }
 
 /* People */
@@ -916,7 +975,7 @@ function renderPeople(k,now){
     return '<section class="card pcard" data-pid="'+p.id+'" style="--c:'+p.color+'">'
       +'<div class="phead">'+av(p.name,p.color)+'<input class="in" data-pf="name" value="'+esc(p.name)+'" aria-label="Name"><button type="button" class="btn danger sm" data-delp="'+p.id+'">Remove</button></div>'
       +'<div class="colors">'+PCOLORS.map(function(c){return '<button type="button" data-color="'+c+'" class="'+(c===p.color?"on":"")+'" style="background:'+c+'" aria-label="Colour"></button>';}).join("")+'</div>'
-      +'<div class="prow2"><label class="field" style="flex:1 1 220px"><span>Pays you</span><select data-pf="payRule"><option value="lastFri"'+(p.payRule==="lastFri"?" selected":"")+'>Last Friday of the month</option><option value="day"'+(p.payRule==="day"?" selected":"")+'>On a set day</option></select></label>'
+      +'<div class="prow2"><label class="field" style="flex:1 1 220px"><span>Pays you</span><select data-pf="payRule"><option value="lastFri"'+(p.payRule==="lastFri"?" selected":"")+'>Last Friday</option><option value="day"'+(p.payRule==="day"?" selected":"")+'>Set day</option></select></label>'
       +(p.payRule==="day"?'<label class="field" style="width:110px"><span>Day</span><input type="number" inputmode="numeric" min="1" max="31" data-pf="payDay" value="'+p.payDay+'"></label>':'')+'</div>'
       +'<div class="prow2"><label class="field" style="flex:1 1 180px"><span>This cycle due</span><input type="date" data-due="'+p.id+'" value="'+iso(d)+'" min="'+iso(cycleStart())+'" max="'+iso(cycleEnd())+'"></label>'
       +'<label class="field" style="flex:1 1 120px"><span>Got '+SYM()+'</span><input type="number" inputmode="decimal" min="0" step="0.01" data-recv="'+p.id+'" value="'+esc(S.cycle.received[p.id]||"")+'" placeholder="0.00"></label>'
@@ -924,7 +983,7 @@ function renderPeople(k,now){
       +'<div class="status" data-status="'+p.id+'"></div>'
       +(x.bills.length?'<div class="tbl"><div class="tr th"><span>Bill</span><span>Day</span><span>Amount</span><span>'+esc(p.name)+'</span></div>'+rows+'<div class="tr tot"><span>Total</span><span></span><span class="num">'+gbp(x.bills.reduce(function(s,r){return s+r.b.amount;},0))+'</span><span class="num their">'+gbp(x.share)+'</span></div></div>'
         +'<div class="prow2"><button type="button" class="btn soft" data-share="'+p.id+'">Share with '+esc(p.name)+'</button></div><textarea class="share" data-sharetext="'+p.id+'" readonly hidden></textarea>'
-        :'<p class="hint">No bills shared with '+esc(p.name)+' yet — tap their initial on bills in the <b>Bills</b> tab.</p>')
+        :'<p class="hint">No bills shared with '+esc(p.name)+' yet. Open a bill in <b>Bills</b> and tap their name under Split with.</p>')
       +(region()==="none"?'':'<details class="pay"'+(th?" open":"")+'><summary>Estimated take-home (UK)</summary>'
       +'<div class="prow2"><label class="field" style="flex:1 1 160px"><span>Salary '+SYM()+'/yr</span><input type="number" inputmode="decimal" min="0" step="100" data-pf="salary" value="'+(p.salary||"")+'" placeholder="0"></label>'
       +'<label class="field" style="width:130px"><span>Pension %</span><input type="number" inputmode="decimal" min="0" max="100" step="0.5" data-pf="pension" value="'+p.pension+'"></label></div>'
@@ -1055,7 +1114,8 @@ rows.addEventListener("change",function(e){
 rows.addEventListener("focusout",function(){setTimeout(function(){var a=document.activeElement;if(!a||!a.closest||!a.closest("#billRows"))render();},0);});
 rows.addEventListener("click",function(e){
   var t=e.target, b=rowBill(t);
-  if(t.closest("[data-more]")){var r=t.closest(".brow");r.classList.toggle("open");openRows[r.getAttribute("data-id")]=r.classList.contains("open");return;}
+  if(t.closest("[data-toggle]")&&b){openBill=openBill===b.id?null:b.id; if(document.activeElement)document.activeElement.blur(); render();
+    var r=document.querySelector('.brow[data-id="'+b.id+'"]'); if(r&&openBill){var y=r.getBoundingClientRect().top; if(y<70||y>window.innerHeight-200) r.scrollIntoView({block:"start",behavior:"smooth"});} return;}
   var w=t.closest("[data-who]");
   if(w&&b){var pid=w.getAttribute("data-who"),i=b.split.indexOf(pid);if(i>=0){b.split.splice(i,1);if(b.custom)delete b.custom[pid];}else b.split.push(pid);
     if(b.custom&&!b.split.length)delete b.custom; save(); document.activeElement&&document.activeElement.blur(); render(); return;}
@@ -1065,9 +1125,12 @@ rows.addEventListener("click",function(e){
     document.activeElement&&document.activeElement.blur(); commit(); toast("Deleted "+b.name,function(){S.bills=copy;commit();});}
 });
 $("addBill").addEventListener("click",function(){
-  var id=uid("b"); S.bills.push({id:id,name:"New bill",amount:0,day:today0().getDate(),cat:"other",split:[]}); openRows[id]=false; save(); render();
+  var id=uid("b"); S.bills.push({id:id,name:"New bill",amount:0,day:today0().getDate(),cat:"other",split:[]}); openBill=id; billFind=""; $("billFind").value=""; save(); render();
   var i=document.querySelector('.brow[data-id="'+id+'"] [data-f="name"]'); if(i){i.scrollIntoView({block:"center"});i.focus();i.select();}
 });
+
+$("billFind").addEventListener("input",function(e){billFind=e.target.value;renderBills(calc());});
+document.querySelectorAll("[data-bsort]").forEach(function(b){b.addEventListener("click",function(){billSort=b.getAttribute("data-bsort");lsSet("tally:billsort",billSort);render();});});
 
 // People pane
 var plist=$("peopleList");
