@@ -1,45 +1,74 @@
-# Tally — household bills
+<p align="center"><img src="icons/logo.svg" width="96" alt="Tally logo"></p>
 
-A small, private bill tracker for a shared home. Track every bill in your pay cycle, who chips in for what, and what you can actually spend. Tally works offline and keeps all your data on your own device: no accounts, no servers, no tracking.
+<h1 align="center">Tally</h1>
+<p align="center"><b>A private, offline bill tracker for shared homes.</b><br>
+See what's due, who owes you what, and what you can actually spend before payday.</p>
+
+<p align="center"><a href="https://emmachilds98-wq.github.io/Bill-Ledger-/"><b>▶ Open Tally</b></a></p>
+
+<p align="center"><img src="docs/preview.png" alt="Tally screens: Now, Bills, People, Summary and light mode" width="100%"></p>
+
+---
+
+## Why Tally?
+
+- **No sign-up, no servers.** Your bills never leave your phone. There's nothing to hack and nothing to sell.
+- **Works offline.** Once it's open, it loads with no signal, like a normal app.
+- **Built for sharing a home.** Split any bill with a partner or housemates, equally or by %, and send each person a tidy list of what they owe.
+- **Follows your pay cycle, not the calendar.** Everything runs from payday to payday and clears itself when you're paid.
+
+## Get started (2 minutes)
+
+1. Open **[Tally](https://emmachilds98-wq.github.io/Bill-Ledger-/)** on your phone.
+2. Install it:
+   - **iPhone:** in Safari tap **Share → Add to Home Screen**.
+   - **Android:** in Chrome tap **⋮ → Install app**.
+3. Open it from your Home Screen. Enter your name, take-home pay and payday, then tap **Start fresh**. Or tap **Try it with example bills** to look around first.
+4. A **Getting started** checklist guides you through adding bills and people, entering your balance and saving a backup.
 
 ## What it does
 
-- **Now**: shows what's *free to spend*, including money housemates still owe you, with a reminder of when it lands. It also has a paid/left progress bar, **Big bill days** cards and a to-pay list grouped by day. You can tick bills, tick a whole day at once, skip a bill for this cycle, and undo any of it.
-- **Bills**: edit any name, amount or day in place. Tap a person's initial to split a bill with them equally, or set a custom % split. Bills can be marked *one-off* (this cycle only), *set aside*, or given a category and note.
-- **People**: add a partner or housemates. Each person gets a pay-you rule (last Friday of the month or a set day) that you can override per cycle, and you can log what they've sent. Each person also has a table of their shared bills, a **Share** button that sends them a plain-text summary of just those bills, and an estimated take-home based on their salary and pension (2026/27 England rates).
-- **Summary**: your take-home, your share of the bills, what's left, who pays what, and where the money goes.
-- **Settings**: your name, take-home pay, payday (when your cycle starts), the Big bill day threshold, and the theme (Dark by default, plus Light and Auto). This is also where you **Export / Import backup**, reset the cycle, or erase everything.
-- **Each payday** ticks, skips, the balance and payments clear on their own, and one-off bills disappear.
+| Screen | Highlights |
+|---|---|
+| **Now** | **Free to spend**, including money people still owe you, with a reminder of when it lands · paid/left progress · **Big bill days**, picked automatically from your heaviest days · a to-pay list by date: tick, **Tick all**, **Skip**, **Undo** · weekend & bank-holiday warnings |
+| **Bills** | Edit names, amounts and days in place · tap a person's initial to split a bill · ⋯ for category, note, **custom split %**, **repeats** (monthly, quarterly, yearly…), **one-off** (this cycle only), **set aside** |
+| **People** | Any number of housemates · each one's payday (last Friday of the month or a set day) · log what they've sent · their shared-bills table · **Share** sends them only their part · optional UK take-home estimate |
+| **Summary** | Your take-home, your share, what's left · **who pays what** · **where it goes** by category |
+| **Settings** ⚙ | Currency (14 options) · UK bank holidays (England & Wales, Scotland, Northern Ireland, or weekends only) · dark/light/auto theme · **Export / Import backup** · **Export CSV** for spreadsheets · built-in help |
 
-## Privacy
+## Your data & backups
 
-This repository contains **only the app**, with no personal data. Everything you enter is stored in your browser's local storage on your device. A backup file (`tally-backup-YYYY-MM-DD.json`) is the only copy anywhere else, so keep backups somewhere private such as iCloud Drive or Files. **Never commit a backup to this repo.** `.gitignore` blocks `*.json` backups by default.
+Tally stores everything in your browser on that device. Nothing is uploaded, and this repository contains only the app code.
 
-## Publish it (GitHub Pages)
+- Tap **⚙ → Export backup** now and then, and keep the file somewhere safe such as iCloud Drive, Google Drive or email to yourself. The gear shows a dot when you haven't backed up for 30 days.
+- To move to a new phone, **export** on the old one and **import** on the new one.
+- Deleting the app or clearing your browser's website data removes your bills, which is what backups are for.
 
-1. In this repo, go to **Settings → Pages**.
-2. Under *Build and deployment*, choose **Deploy from a branch**, branch **main**, folder **/ (root)**, then **Save**.
-3. After a minute your app is live at `https://<your-username>.github.io/<repo-name>/`.
+## Make your own copy (optional)
 
-## Install on iPhone
+Want your own link, or to change the app? Fork this repository, then go to **Settings → Pages → Deploy from a branch → `main` / root**. After a minute, your copy is live at `https://<your-username>.github.io/<repo-name>/`.
 
-1. Open the Pages link in **Safari**.
-2. Tap **Share → Add to Home Screen** and keep **Open as Web App** on.
-3. Open Tally from the Home Screen, then go to **Settings → Import backup**, or start fresh.
+There's no build step. It's plain HTML, CSS and JavaScript in `index.html`. After changing anything, bump `VERSION` in `sw.js` so installed copies offer the update. People tap **↻** at the top of the app to get it.
 
-Once Tally has been opened once, it works with no signal.
+**Never commit a backup file to a public repo.** `.gitignore` blocks `*.json` backups for you.
 
-> Each device keeps its own copy. To move to a new phone, **Export backup** on the old one and **Import backup** on the new one.
+## Good to know
 
-## Updating the app
-
-After changing any file, bump `VERSION` in `sw.js` (for example `tally-1.0.1`). The next time the app is opened online it will show **"A new version of Tally is ready → Update"**.
+- Built for people paid **monthly**. Weekly or four-weekly pay isn't supported yet.
+- Bills are assumed to leave **your** account, with everyone else paying you their share.
+- The take-home estimate uses **2026/27 UK** tax and National Insurance rates and is only a rough guide.
+- Bank holidays are calculated for any year and checked against GOV.UK for 2026–2028.
 
 ## Files
 
 | File | Purpose |
 |---|---|
-| `index.html` | The whole app (HTML, CSS, JS, no build step) |
-| `sw.js` | Offline cache (service worker) |
-| `manifest.webmanifest` | Name, colours and icons for "Add to Home Screen" |
-| `icons/` | App logo (SVG) and PNG icons |
+| `index.html` | The whole app |
+| `sw.js` | Offline support (service worker) |
+| `manifest.webmanifest` | Name, colours and icons for installing |
+| `icons/` | Logo and app icons |
+| `docs/` | Screenshots for this page (example data only) |
+
+## Licence
+
+[MIT](LICENSE): free to use, copy and change.

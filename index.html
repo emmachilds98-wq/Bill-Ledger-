@@ -105,6 +105,9 @@ select.in{padding:8px 9px;font-size:14px}
 .chip{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:750;letter-spacing:.03em;text-transform:uppercase;padding:2px 7px;border-radius:6px;background:var(--accent-wash);color:var(--accent-ink);margin-right:5px;vertical-align:1px}
 .chip.once{background:var(--warn-wash);color:var(--warn)}
 .chip.aside{background:var(--good-wash);color:var(--good)}
+.chip.rep{background:rgba(56,189,248,.16);color:var(--sky)}
+.brow .rep{grid-column:1/-1;font-size:11.5px;color:var(--sky);font-weight:650;margin-top:-2px}
+i.cs{font-style:normal}
 .empty{text-align:center;color:var(--muted);padding:26px 18px;border:1.5px dashed var(--hair2);border-radius:var(--r)}
 
 /* hero */
@@ -278,6 +281,23 @@ textarea.share{width:100%;min-height:160px;margin-top:10px;font:12.5px/1.5 ui-mo
 .wform{display:grid;gap:10px;max-width:360px;margin:0 auto 14px;text-align:left}
 .wbtns{display:flex;flex-direction:column;gap:8px;max-width:360px;margin:0 auto}
 
+/* getting started */
+.start{background:var(--card);border-style:dashed}
+.steps{display:grid;gap:6px;margin-top:10px}
+.step{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:1px solid var(--hair);background:var(--card2);border-radius:12px;padding:10px 12px;font-size:14px;color:var(--ink)}
+.step i{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid var(--hair2);display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:900}
+.step.done{color:var(--faint);text-decoration:line-through}
+.step.done i{background:var(--good);border-color:var(--good);color:#06281b}
+.step small{margin-left:auto;color:var(--faint);font-size:12px;text-decoration:none}
+/* help */
+.help details{border-top:1px solid var(--hair);padding:11px 2px}
+.help details:first-of-type{border-top:none}
+.help summary{cursor:pointer;font-weight:650;font-size:14.5px;list-style:none;display:flex;justify-content:space-between;gap:10px}
+.help summary::-webkit-details-marker{display:none}
+.help summary::after{content:"+";color:var(--faint);font-weight:700}
+.help details[open] summary::after{content:"–"}
+.help p{margin:8px 0 2px;color:var(--muted);font-size:13.5px;line-height:1.55}
+
 /* toast */
 .toast{position:fixed;left:50%;bottom:calc(94px + env(safe-area-inset-bottom));transform:translate(-50%,30px);opacity:0;display:flex;align-items:center;gap:14px;max-width:calc(100% - 32px);background:var(--ink);color:var(--bg);border-radius:14px;padding:11px 12px 11px 16px;font-size:14px;font-weight:550;box-shadow:0 14px 40px rgba(0,0,0,.4);z-index:60;transition:all .25s ease;pointer-events:none}
 .toast.show{transform:translate(-50%,0);opacity:1;pointer-events:auto}
@@ -311,8 +331,10 @@ textarea.share{width:100%;min-height:160px;margin-top:10px;font:12.5px/1.5 ui-mo
     <p>Track your household bills, who chips in for what, and what you can actually spend. Everything stays on this device and works offline.</p>
     <div class="wform">
       <label class="field"><span>Your name</span><input id="wName" type="text" autocomplete="given-name" placeholder="e.g. Sam"></label>
-      <label class="field"><span>Take-home £/month</span><input id="wIncome" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.00"></label>
+      <label class="field"><span>Take-home <i class="cs">£</i>/month</span><input id="wIncome" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.00"></label>
       <label class="field"><span>Payday (day of month)</span><input id="wPayday" type="number" inputmode="numeric" min="1" max="28" value="15"></label>
+      <label class="field"><span>Currency</span><select id="wCur"></select></label>
+      <label class="field"><span>Where you live</span><select id="wReg"></select></label>
     </div>
     <div class="wbtns">
       <button class="btn primary" id="wStart" type="button">Start fresh</button>
@@ -333,7 +355,7 @@ textarea.share{width:100%;min-height:160px;margin-top:10px;font:12.5px/1.5 ui-mo
         </div>
         <div class="balbox">
           <span class="lbl">In your account now</span>
-          <label class="field"><span>£</span><input id="bal" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.00" aria-label="Current balance"></label>
+          <label class="field"><span class="cs">£</span><input id="bal" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.00" aria-label="Current balance"></label>
           <span class="balat" id="balAt"></span>
         </div>
       </div>
@@ -342,8 +364,12 @@ textarea.share{width:100%;min-height:160px;margin-top:10px;font:12.5px/1.5 ui-mo
       <div class="pstrip" id="pStrip"></div>
     </section>
 
+    <section class="card start" id="startCard" hidden>
+      <div class="setrow"><div class="round" style="font-size:17px;font-weight:750">Getting started</div><button type="button" class="btn sm" id="startHide">Hide</button></div>
+      <div class="steps" id="startSteps"></div>
+    </section>
     <div class="h2"><h2 class="round">Big bill days</h2><span class="r">Still to cover <b class="num" id="bigLeft">£0</b></span></div>
-    <p class="hint" style="margin:-4px 4px 10px">Next out: <b id="nextUp">—</b></p>
+    <p class="hint" style="margin:-4px 4px 10px">Next out: <b id="nextUp">—</b> · <span id="bigRuleTxt"></span></p>
     <div class="bigs" id="bigs"></div>
 
     <div class="h2"><h2 class="round">Bills</h2><div class="seg" role="group" aria-label="Show"><button id="fTodo" type="button">To pay</button><button id="fAll" type="button">All</button></div></div>
@@ -393,12 +419,16 @@ textarea.share{width:100%;min-height:160px;margin-top:10px;font:12.5px/1.5 ui-mo
 
   <!-- SETTINGS -->
   <div data-pane="settings" hidden>
+    <p class="hint" style="margin:0 4px 12px">New here? <a href="#help" style="color:var(--accent-ink);font-weight:700">See how Tally works ↓</a></p>
     <section class="card set">
       <div class="round" style="font-size:19px;font-weight:750">You</div>
       <div class="setrow"><div class="t">Your name</div><label class="field"><input id="sName" type="text" autocomplete="given-name"></label></div>
-      <div class="setrow"><div class="t">Take-home pay<small>per month, after tax</small></div><label class="field"><span>£</span><input id="sInc" type="number" inputmode="decimal" min="0" step="0.01"></label></div>
+      <div class="setrow"><div class="t">Take-home pay<small>per month, after tax</small></div><label class="field"><span class="cs">£</span><input id="sInc" type="number" inputmode="decimal" min="0" step="0.01"></label></div>
       <div class="setrow"><div class="t">Payday<small>your pay cycle starts this day each month</small></div><label class="field"><span>Day</span><input id="sPay" type="number" inputmode="numeric" min="1" max="28"></label></div>
-      <div class="setrow"><div class="t">Big bill day<small>days with at least this much going out</small></div><label class="field"><span>£</span><input id="sBig" type="number" inputmode="decimal" min="0" step="10"></label></div>
+      <div class="setrow"><div class="t">Big bill days<small id="bigHelp">Auto picks your heaviest days</small></div><div class="seg" id="bigSeg"><button type="button" data-big="auto">Auto</button><button type="button" data-big="fixed">Over an amount</button></div></div>
+      <div class="setrow" id="bigAmtRow"><div class="t">Show days over</div><label class="field"><span class="cs">£</span><input id="sBig" type="number" inputmode="decimal" min="0" step="10"></label></div>
+      <div class="setrow"><div class="t">Currency</div><label class="field" style="width:210px"><select id="sCur"></select></label></div>
+      <div class="setrow"><div class="t">Bank holidays<small>for working-day reminders</small></div><label class="field" style="width:210px"><select id="sReg"></select></label></div>
     </section>
     <section class="card set">
       <div class="round" style="font-size:19px;font-weight:750">Appearance</div>
@@ -408,12 +438,24 @@ textarea.share{width:100%;min-height:160px;margin-top:10px;font:12.5px/1.5 ui-mo
       <div class="round" style="font-size:19px;font-weight:750">Backup</div>
       <p class="hint" style="margin:0" id="backupNote">Your data lives only on this device. Export a backup now and then, and to move to another phone.</p>
       <div class="setrow"><button class="btn primary" id="exportBtn" type="button">Export backup</button><button class="btn soft" id="importBtn" type="button">Import backup</button></div>
+      <div class="setrow"><div class="t">Spreadsheet copy<small>your bills as a CSV file for Excel, Numbers or Sheets</small></div><button class="btn sm" id="csvBtn" type="button">Export CSV</button></div>
       <div class="importbox" id="importBox" hidden></div>
     </section>
     <section class="card set">
       <div class="round" style="font-size:19px;font-weight:750">This cycle</div>
       <div class="setrow"><div class="t">Reset ticks, skips, balance and payments<small>happens by itself on payday</small></div><button class="btn sm" id="resetCycle" type="button">Reset cycle</button></div>
       <div class="setrow"><div class="t">Erase everything<small>removes all bills, people and settings from this device</small></div><button class="btn danger sm" id="eraseAll" type="button">Erase all data</button></div>
+    </section>
+    <section class="card help" id="help">
+      <div class="round" style="font-size:19px;font-weight:750;margin-bottom:6px">How Tally works</div>
+      <details><summary>Pay cycles</summary><p>Tally follows your pay cycle, from payday to the day before your next payday, not the calendar month. Each payday it clears the ticks, skips, balance and money received, and one-off bills drop off. Your bills and people stay.</p></details>
+      <details><summary>Free to spend</summary><p>This is the balance you type in, minus every bill still to pay this cycle, plus money housemates still owe you. Until their money lands, it shows what you'd have <i>without</i> it too. Update your balance whenever you check your bank. Tally shows how old the number is.</p></details>
+      <details><summary>Splitting bills</summary><p>Add people in <b>People</b>, then tap their initials on any bill in <b>Bills</b> to share it equally. Need a different split, like 60/40? Tap ⋯ and choose <b>Custom split %</b>. Bills come out of your account, and each person's card shows what they owe and when, with a <b>Share</b> button that sends them just their list.</p></details>
+      <details><summary>Skip, one-off and repeating bills</summary><p><b>Skip</b> leaves a bill out of this cycle only. A <b>one-off</b> (⋯ → This cycle only) is added for this cycle and then disappears. <b>Repeats</b> (⋯) handles bills that come every 3, 6 or 12 months, like car tax or an annual subscription. They only count in the months they're due.</p></details>
+      <details><summary>Set aside</summary><p>Use this for money you move out on payday, such as a mortgage paid from another account. It still counts as a bill, but it's tagged so you know it's handled.</p></details>
+      <details><summary>Weekends &amp; bank holidays</summary><p>When a bill date lands on a weekend or bank holiday, Tally shows the next working day, which is when direct debits usually leave. Choose your area under <b>Bank holidays</b> below.</p></details>
+      <details><summary>Your data &amp; backups</summary><p>Everything is stored only in this browser on this device. There's no account and nothing is uploaded. <b>Export backup</b> saves a file you can keep in iCloud or Google Drive, or import on another phone. Clearing your browser data or deleting the app removes your bills, so back up now and then.</p></details>
+      <details><summary>Install it like an app</summary><p><b>iPhone:</b> open in Safari → Share → Add to Home Screen. <b>Android:</b> Chrome menu → Install app. After that it opens full-screen and works with no signal. Tap ↻ at the top to get updates.</p></details>
     </section>
     <p class="hint" style="text-align:center">Tally <span id="ver"></span> · works offline · no accounts, no tracking</p>
   </div>
@@ -433,7 +475,7 @@ textarea.share{width:100%;min-height:160px;margin-top:10px;font:12.5px/1.5 ui-mo
 <script>
 (function(){
 "use strict";
-var VERSION="1.0.2";
+var VERSION="1.1.0";
 var LS="tally:v1";
 
 /* ---------- reference data ---------- */
@@ -454,7 +496,15 @@ var ME_COLOR="#a78bfa";
 
 /* ---------- helpers ---------- */
 var $=function(id){return document.getElementById(id);};
-var gbp=function(n){n=Math.round((+n||0)*100)/100;return (n<0?"-£":"£")+Math.abs(n).toLocaleString("en-GB",{minimumFractionDigits:2,maximumFractionDigits:2});};
+var CURRENCIES={GBP:"£ Pound",EUR:"€ Euro",USD:"$ US dollar",CAD:"$ Canadian dollar",AUD:"$ Australian dollar",NZD:"$ NZ dollar",CHF:"CHF Swiss franc",SEK:"kr Swedish krona",NOK:"kr Norwegian krone",DKK:"kr Danish krone",PLN:"zł Polish złoty",INR:"₹ Indian rupee",ZAR:"R Rand",JPY:"¥ Yen"};
+var REGIONS={ew:"England & Wales",sco:"Scotland",ni:"Northern Ireland",none:"Outside the UK (weekends only)"};
+var ONE_OFF={sco:{"2026-06-15":"World Cup bank holiday"}};   // one-off extra days announced by government
+var _fmt={};
+function cur(){return (typeof S!=="undefined"&&S&&S.settings&&CURRENCIES[S.settings.currency])?S.settings.currency:"GBP";}
+function SYM(){var c=cur();try{return (0).toLocaleString("en-GB",{style:"currency",currency:c,minimumFractionDigits:0,maximumFractionDigits:0}).replace(/[\d\s.,]/g,"")||c;}catch(e){return c;}}
+var gbp=function(n){var c=cur();n=Math.round((+n||0)*100)/100;
+  if(!_fmt[c])_fmt[c]=new Intl.NumberFormat("en-GB",{style:"currency",currency:c,minimumFractionDigits:c==="JPY"?0:2,maximumFractionDigits:c==="JPY"?0:2});
+  return _fmt[c].format(n);};
 var ord=function(d){var s=["th","st","nd","rd"],v=d%100;return d+(s[(v-20)%10]||s[v]||s[0]);};
 var suf=function(d){return ord(d).replace(/^\d+/,"");};
 var esc=function(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"})[c];});};
@@ -472,7 +522,7 @@ function lsSet(k,v){try{localStorage.setItem(k,v);return true;}catch(e){return f
 
 /* ---------- state ---------- */
 function blankCycle(){return {key:"",paid:{},skipped:{},balance:"",balanceAt:0,received:{},due:{}};}
-function blank(){return {app:"tally",v:1,settings:{name:"",income:0,payday:15,big:150,theme:"dark"},people:[],bills:[],cycle:blankCycle(),meta:{lastExport:0,created:Date.now()}};}
+function blank(){return {app:"tally",v:1,settings:{name:"",income:0,payday:15,big:150,bigMode:"auto",theme:"dark",currency:"GBP",region:"ew",hideStart:false},people:[],bills:[],cycle:blankCycle(),meta:{lastExport:0,created:Date.now()}};}
 
 function cleanBill(b){
   if(!b||typeof b!=="object") return null;
@@ -480,6 +530,7 @@ function cleanBill(b){
   if(b.note) out.note=String(b.note).slice(0,200);
   if(b.once) out.once=String(b.once);
   if(b.setAside) out.setAside=true;
+  var ev=parseInt(b.every,10); if([2,3,4,6,12].indexOf(ev)>=0){out.every=ev;out.from=Math.min(11,Math.max(0,parseInt(b.from,10)||0));}
   if(b.custom&&typeof b.custom==="object"){var c={};Object.keys(b.custom).forEach(function(k){var v=+b.custom[k];if(v>=0&&v<=100)c[k]=v;});if(Object.keys(c).length) out.custom=c;}
   return out;
 }
@@ -496,6 +547,10 @@ function normalise(d){
   s.settings.income=Math.max(0,+st.income||0);
   s.settings.payday=Math.min(28,Math.max(1,parseInt(st.payday,10)||15));
   s.settings.big=Math.max(0,+st.big>=0&&st.big!==undefined&&st.big!==""?+st.big:150);
+  s.settings.bigMode=st.bigMode==="fixed"?"fixed":"auto";
+  s.settings.currency=CURRENCIES[st.currency]?st.currency:"GBP";
+  s.settings.region=REGIONS[st.region]?st.region:"ew";
+  s.settings.hideStart=!!st.hideStart;
   s.settings.theme=["dark","light","auto"].indexOf(st.theme)>=0?st.theme:"dark";
   s.people=(Array.isArray(d.people)?d.people:[]).map(cleanPerson).filter(Boolean);
   var ids={}; s.people.forEach(function(p){ids[p.id]=1;});
@@ -505,25 +560,16 @@ function normalise(d){
   var m=obj(d.meta); s.meta={lastExport:+m.lastExport||0,created:+m.created||Date.now()};
   return s;
 }
-/* Convert the earlier single-household "Bill Ledger" format (v2) */
-function fromLegacy(d){
-  var partner={id:"p_partner",name:"Partner",color:PCOLORS[0],payRule:"lastFri",payDay:1,salary:(d.dw&&+d.dw.salary)||0,pension:(d.dw&&+d.dw.pension>=0)?+d.dw.pension:5};
-  var anySplit=(d.bills||[]).some(function(b){return b.split===true;});
-  var out={settings:{name:"",income:+d.income||0,payday:15,big:150,theme:"dark"},people:anySplit?[partner]:[],
-    bills:(d.bills||[]).map(function(b){var x=clone(b);x.split=b.split===true?["p_partner"]:[];return x;}),
-    cycle:{key:"",paid:d.paid,skipped:d.skipped,balance:d.balance||"",balanceAt:+d.balanceAt||0,received:d.dave?{p_partner:d.dave}:{},due:d.daveDate?{p_partner:d.daveDate}:{}}};
-  return out;
-}
 function parseImport(text){
   var d=JSON.parse(text);
   if(d&&d.app==="tally") return normalise(d);
-  if(d&&Array.isArray(d.bills)&&(d.v===2||"dave" in d||"income" in d)) return normalise(fromLegacy(d));
   if(d&&Array.isArray(d.bills)) return normalise(d);
   throw new Error("This file isn't a Tally backup.");
 }
 
 var S=null;
-(function load(){var raw=lsGet(LS);if(raw){try{S=normalise(JSON.parse(raw));}catch(e){S=null;}}})();
+var loadError=false;
+(function load(){var raw=lsGet(LS);if(raw){try{S=normalise(JSON.parse(raw));}catch(e){S=null;loadError=true;lsSet("tally:recovery",raw);}}})();
 var saveFailed=false;
 function save(){if(!S)return;if(!lsSet(LS,JSON.stringify(S))&&!saveFailed){saveFailed=true;toast("Couldn't save on this device — export a backup");}}
 if(navigator.storage&&navigator.storage.persist){try{navigator.storage.persist();}catch(e){}}
@@ -547,17 +593,26 @@ var _hol={};
 function easter(y){var a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=((h+l-7*m+114)%31)+1;return new Date(y,mo-1,da);}
 function firstMon(y,m){var d=new Date(y,m,1);while(d.getDay()!==1)d.setDate(d.getDate()+1);return d;}
 function lastMon(y,m){var d=new Date(y,m+1,0);while(d.getDay()!==1)d.setDate(d.getDate()-1);return d;}
+function region(){return (typeof S!=="undefined"&&S&&S.settings&&REGIONS[S.settings.region])?S.settings.region:"ew";}
 function holidays(y){
-  if(_hol[y]) return _hol[y];
+  var reg=region(), key=reg+y;
+  if(_hol[key]) return _hol[key];
   var h={}, add=function(d,n){h[iso(d)]=n;};
-  var ny=new Date(y,0,1); if(ny.getDay()===6)ny.setDate(3); else if(ny.getDay()===0)ny.setDate(2); add(ny,"New Year");
-  var ea=easter(y); add(new Date(y,ea.getMonth(),ea.getDate()-2),"Good Friday"); add(new Date(y,ea.getMonth(),ea.getDate()+1),"Easter Monday");
-  add(firstMon(y,4),"May bank holiday"); add(lastMon(y,4),"Spring bank holiday"); add(lastMon(y,7),"Summer bank holiday");
-  var xd=new Date(y,11,25).getDay();
-  add(new Date(y,11,(xd===6||xd===0)?27:25),"Christmas");
-  add(new Date(y,11,(xd===5||xd===6)?28:(xd===0?26:26)),"Boxing Day");
-  if(xd===0){ add(new Date(y,11,27),"Christmas"); }           // 25th Sun → Tue 27th (26th Mon stays)
-  return (_hol[y]=h);
+  if(reg==="none") return (_hol[key]=h);
+  var ea=easter(y);
+  add(new Date(y,ea.getMonth(),ea.getDate()-2),"Good Friday");
+  if(reg!=="sco") add(new Date(y,ea.getMonth(),ea.getDate()+1),"Easter Monday");
+  add(firstMon(y,4),"Early May bank holiday"); add(lastMon(y,4),"Spring bank holiday");
+  add(reg==="sco"?firstMon(y,7):lastMon(y,7),"Summer bank holiday");
+  // fixed dates: if one lands on a weekend (or on another holiday) it moves to the next free weekday
+  var fixed=[[0,1,"New Year's Day"]];
+  if(reg==="sco") fixed.push([0,2,"2nd January"]);
+  if(reg==="ni") fixed.push([2,17,"St Patrick's Day"],[6,12,"Battle of the Boyne"]);
+  if(reg==="sco") fixed.push([10,30,"St Andrew's Day"]);
+  fixed.push([11,25,"Christmas Day"],[11,26,"Boxing Day"]);
+  fixed.forEach(function(f){var d=new Date(y,f[0],f[1]);while(d.getDay()===0||d.getDay()===6||h[iso(d)])d.setDate(d.getDate()+1);add(d,f[2]);});
+  var extra=ONE_OFF[reg]||{}; Object.keys(extra).forEach(function(k){if(+k.slice(0,4)===y)h[k]=extra[k];});
+  return (_hol[key]=h);
 }
 function holidayName(d){return holidays(d.getFullYear())[iso(d)]||"";}
 function isWorking(d){var w=d.getDay();return w!==0&&w!==6&&!holidayName(d);}
@@ -585,7 +640,13 @@ function rollCycle(){
 /* ---------- maths ---------- */
 function person(id){for(var i=0;i<S.people.length;i++)if(S.people[i].id===id)return S.people[i];return null;}
 function bill(id){for(var i=0;i<S.bills.length;i++)if(S.bills[i].id===id)return S.bills[i];return null;}
-function live(){return S.bills.filter(function(b){return !S.cycle.skipped[b.id];});}
+// Is this bill due in the current pay cycle? (monthly bills always are; yearly/quarterly ones only in their months)
+function active(b){if(!b.every||b.every===1)return true;var m=cycleDate(b.day).getMonth();return ((m-b.from)%b.every+b.every)%b.every===0;}
+function current(){return S.bills.filter(active);}
+function live(){return S.bills.filter(function(b){return active(b)&&!S.cycle.skipped[b.id];});}
+function perMonth(b){return b.amount/(b.every||1);}
+var MONTHS=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+function repeatsText(b){if(!b.every||b.every===1)return "";var ms=[];for(var i=0;i<12;i+=b.every)ms.push(MONTHS[(b.from+i)%12]);return b.every===12?"Yearly · "+ms[0]:"Every "+b.every+" months · "+ms.join(", ");}
 function shares(b){
   var ids=(b.split||[]).filter(function(id){return person(id);});
   if(!ids.length) return {me:1};
@@ -603,7 +664,8 @@ function calc(){
   S.people.forEach(function(p){var x=per[p.id];x.share=r2(x.share);others+=x.share;var rec=num(S.cycle.received[p.id]);x.rec=rec&&rec>0?rec:0;x.owes=Math.max(0,r2(x.share-x.rec));x.over=Math.max(0,r2(x.rec-x.share));pending+=x.owes;});
   var unpaid=L.filter(function(b){return !S.cycle.paid[b.id];});
   return {house:house,per:per,others:others,mine:house-others,pending:pending,paidSum:sumAmt(L.filter(function(b){return S.cycle.paid[b.id];})),unpaid:unpaid,owed:sumAmt(unpaid),
-    skipSum:sumAmt(S.bills.filter(function(b){return S.cycle.skipped[b.id];}))};
+    skipSum:sumAmt(current().filter(function(b){return S.cycle.skipped[b.id];})),
+    avgMonth:S.bills.reduce(function(s,b){return s+perMonth(b);},0)};
 }
 function takeHome(p){
   var g=+p.salary||0; if(!g) return null;
@@ -645,9 +707,10 @@ function snap(){var c=clone({paid:S.cycle.paid,skipped:S.cycle.skipped});return 
 function commit(){save();render();}
 function render(){
   var first=!S||!S.settings.name&&!S.bills.length&&!S.people.length&&!S.settings.income;
-  $("welcome").hidden=!first; $("app").hidden=first; $("nav").hidden=first; $("datePill").hidden=first;
+  $("welcome").hidden=!first; $("app").hidden=first; $("nav").hidden=first; $("datePill").hidden=first; $("setBtn").hidden=first;
   if(first){applyTheme();return;}
   applyTheme();
+  var sym=SYM(); document.querySelectorAll(".cs").forEach(function(e){e.textContent=sym;});
   var k=calc(), now=today0();
   $("todayLbl").textContent=fmtDay(now);
   $("cycleLbl").textContent=fmtShort(cycleStart())+" – "+fmtShort(cycleEnd());
@@ -660,7 +723,19 @@ function render(){
 }
 
 /* Now */
+function renderStart(){
+  var steps=[
+    {t:"Add your bills",done:S.bills.length>0,go:"bills"},
+    {t:"Set your take-home pay",done:S.settings.income>0,go:"settings"},
+    {t:"Add anyone who chips in",done:S.people.length>0,go:"people",opt:true},
+    {t:"Type in your bank balance",done:num(S.cycle.balance)!==null,go:"bal"},
+    {t:"Export a backup",done:S.meta.lastExport>0,go:"settings"}];
+  var left=steps.filter(function(x){return !x.done&&!x.opt;}).length;
+  $("startCard").hidden=S.settings.hideStart||left===0;
+  $("startSteps").innerHTML=steps.map(function(x,i){return '<button type="button" class="step'+(x.done?" done":"")+'" data-go="'+x.go+'"><i>'+(x.done?"✓":i+1)+'</i>'+x.t+(x.opt?' <small>optional</small>':'')+'</button>';}).join("");
+}
 function renderNow(k,now){
+  renderStart();
   var bal=$("bal"); if(document.activeElement!==bal) bal.value=S.cycle.balance;
   var ba=$("balAt");
   if(num(S.cycle.balance)!==null&&S.cycle.balanceAt){
@@ -688,7 +763,7 @@ function renderNow(k,now){
     var txt=got?'<b style="color:var(--good)">'+esc(p.name)+' has paid</b> their '+gbp(x.share)+(x.over>0.005?' (+'+gbp(x.over)+' extra)':''):
       '<b style="color:'+p.color+'">'+esc(p.name)+' owes '+gbp(x.owes)+'</b> · '+(x.rec>0?gbp(x.rec)+' in · ':'')+'due '+fmtDay(d);
     return '<div class="prow'+(got?" ok":"")+'" data-pid="'+p.id+'">'+av(p.name,p.color)+'<span class="t">'+txt+'</span><span class="ctl">'
-      +'<label class="field"><span>Got £</span><input type="number" inputmode="decimal" min="0" step="0.01" data-recv="'+p.id+'" value="'+esc(S.cycle.received[p.id]||"")+'" placeholder="0.00"></label>'
+      +'<label class="field"><span>Got '+SYM()+'</span><input type="number" inputmode="decimal" min="0" step="0.01" data-recv="'+p.id+'" value="'+esc(S.cycle.received[p.id]||"")+'" placeholder="0.00"></label>'
       +'<button class="btn sm '+(got?"":"good")+'" type="button" data-markp="'+p.id+'">'+(got?"Undo":"Mark paid")+'</button></span></div>';
   }).join("");
   renderBig(k,now);
@@ -696,14 +771,23 @@ function renderNow(k,now){
   renderList(k,now);
 }
 function dkey(d){return iso(cycleDate(d));}
+// Auto mode: your 3 heaviest days, plus any other day carrying 10%+ of the cycle's bills (max 6). Fixed mode: days over your amount.
+function pickBig(days){
+  if(S.settings.bigMode==="fixed") return days.filter(function(x){return x.total>=S.settings.big;});
+  var tot=days.reduce(function(s,x){return s+x.total;},0), byTotal=days.slice().sort(function(a,b){return b.total-a.total;});
+  return byTotal.filter(function(x,i){return i<3||x.total>=tot*0.1;}).slice(0,6);
+}
+function bigRule(){return S.settings.bigMode==="fixed"?"days with "+gbp(S.settings.big)+"+ going out":"your heaviest days this cycle";}
 function renderBig(k,now){
   var byDay={};
   live().forEach(function(b){var key=dkey(b.day);(byDay[key]=byDay[key]||[]).push(b);});
   var big=Object.keys(byDay).map(function(key){var it=byDay[key].slice().sort(function(a,b){return b.amount-a.amount;}),dt=fromIso(key);
     return {key:key,day:dt.getDate(),items:it,total:sumAmt(it),left:sumAmt(it.filter(function(b){return !S.cycle.paid[b.id];})),date:dt};})
-    .filter(function(x){return x.total>=S.settings.big&&x.total>0;});
+    .filter(function(x){return x.total>0;});
+  big=pickBig(big);
   big.sort(function(a,b){var ad=a.left>0.005?0:1,bd=b.left>0.005?0:1;return ad!==bd?ad-bd:a.date-b.date;});
   $("bigLeft").textContent=gbp(big.reduce(function(s,x){return s+x.left;},0));
+  $("bigRuleTxt").textContent="showing "+bigRule();
   var first=(big.length&&big[0].left>0.005)?big[0]:null, colors=["#f472b6","#38bdf8","#fbbf24","#a3e635","#2dd4bf","#c084fc"];
   // note on the first big day after each person's money date
   var notes={};
@@ -719,7 +803,7 @@ function renderBig(k,now){
       +'<div class="bt"><span class="d round">'+x.day+'<small>'+suf(x.day)+'</small></span><span class="w">'+(done?"Paid ✓":fmtDay(x.date)+" · "+relText(x.date,now)+(!isWorking(x.date)?" · "+offWhy(x.date)+" → "+fmtDay(nextWorking(x.date)).replace(/ \w+$/,""):""))+'</span></div>'
       +'<div class="a num round">'+gbp(done?x.total:x.left)+'</div><div class="bar"><i style="width:'+pct+'%"></i></div>'
       +'<div class="n">'+esc(names)+'</div>'+(ins.length?'<div class="i">'+ins.join("<br>")+'</div>':'')+'</button>';
-  }).join(""):'<div class="empty" style="grid-column:1/-1">No days with '+gbp(S.settings.big)+'+ going out.</div>';
+  }).join(""):'<div class="empty" style="grid-column:1/-1">'+(S.bills.length?"No "+bigRule()+".":"Your biggest bill days will show here once you add bills.")+'</div>';
 }
 function renderNext(now){
   var open=live().filter(function(b){return !S.cycle.paid[b.id];}),best=null;
@@ -732,12 +816,13 @@ function billSub(b){
   var sh=shares(b), parts=[];
   if(b.once) parts.push('<span class="chip once">One-off</span>');
   if(b.setAside) parts.push('<span class="chip aside">Set aside</span>');
+  if(b.every>1) parts.push('<span class="chip rep">'+(b.every===12?"Yearly":"Every "+b.every+" mo")+'</span>');
   Object.keys(sh).forEach(function(id){if(id==="me")return;var p=person(id);if(p&&sh[id]>0)parts.push(av(p.name,p.color,' title="'+esc(p.name)+'"')+'<span style="margin-right:4px">'+gbp(b.amount*sh[id])+'</span>');});
   if(b.note) parts.push('<span>'+esc(b.note)+'</span>');
   return parts.join("");
 }
 function renderList(k,now){
-  var days={}; S.bills.forEach(function(b){var key=dkey(b.day);(days[key]=days[key]||[]).push(b);});
+  var days={}; current().forEach(function(b){var key=dkey(b.day);(days[key]=days[key]||[]).push(b);});
   var payKey=iso(cycleStart()), dset={}; Object.keys(days).forEach(function(x){dset[x]=1;}); dset[payKey]=1;
   var pdays={}; S.people.forEach(function(p){if(k.per[p.id].share>0.005){var key=iso(personDue(p));dset[key]=1;(pdays[key]=pdays[key]||[]).push(p);}});
   var hidden=0;
@@ -774,8 +859,12 @@ function renderList(k,now){
 /* Bills editor */
 function catOpts(sel){return Object.keys(CATS).map(function(k){return '<option value="'+k+'"'+(k===sel?" selected":"")+'>'+CATS[k].label+'</option>';}).join("");}
 var openRows={};
+function billsTotText(k){var rep=S.bills.some(function(b){return b.every>1;});
+  return S.bills.length+" bills · this cycle <b class=\"num\">"+gbp(sumAmt(current()))+"</b>"+(rep?" · average month <b class=\"num\">"+gbp(k.avgMonth)+"</b>":"")+(S.people.length?" · your share <b class=\"num\">"+gbp(k.mine)+"</b>":"");}
+function everyOpts(v){return [[1,"Every month"],[2,"Every 2 months"],[3,"Every 3 months"],[4,"Every 4 months"],[6,"Every 6 months"],[12,"Once a year"]].map(function(o){return '<option value="'+o[0]+'"'+((v||1)===o[0]?" selected":"")+'>'+o[1]+'</option>';}).join("");}
+function monthOpts(v){return MONTHS.map(function(m,i){return '<option value="'+i+'"'+(i===v?" selected":"")+'>'+m+'</option>';}).join("");}
 function renderBills(k){
-  $("billsTot").innerHTML=S.bills.length+" bills · <b class=\"num\">"+gbp(sumAmt(S.bills))+"</b> a month"+(S.people.length?" · your share <b class=\"num\">"+gbp(k.mine)+"</b>":"");
+  $("billsTot").innerHTML=billsTotText(k);
   var ae=document.activeElement; if(ae&&ae.closest&&ae.closest("#billRows")) return; // don't redraw under your fingers
   var list=S.bills.slice().sort(function(a,b){return rank(a.day)-rank(b.day)||b.amount-a.amount;});
   $("billRows").innerHTML=list.length?list.map(function(b){
@@ -785,12 +874,15 @@ function renderBills(k){
     if(b.custom&&b.split.length){var sh=shares(b);cust='<div class="customs">'+b.split.map(function(id){var p=person(id);if(!p)return"";return '<label class="field">'+av(p.name,p.color)+'<input type="number" inputmode="decimal" min="0" max="100" step="1" data-cust="'+id+'" value="'+(+b.custom[id]||0)+'"><span>%</span></label>';}).join("")+'<span class="me">You pay '+Math.round(sh.me*100)+'% · '+gbp(b.amount*sh.me)+'</span></div>';}
     return '<div class="brow'+(b.once?" once":"")+(openRows[b.id]?" open":"")+'" data-id="'+b.id+'" style="--c:'+c.color+'">'
       +'<input class="in name" data-f="name" value="'+esc(b.name)+'" aria-label="Bill name">'
-      +'<label class="field"><span>£</span><input data-f="amount" type="number" inputmode="decimal" min="0" step="0.01" value="'+b.amount+'" aria-label="Amount"></label>'
+      +'<label class="field"><span>'+SYM()+'</span><input data-f="amount" type="number" inputmode="decimal" min="0" step="0.01" value="'+b.amount+'" aria-label="Amount"></label>'
       +'<label class="field"><span>Day</span><input data-f="day" type="number" inputmode="numeric" min="1" max="31" value="'+b.day+'" aria-label="Day of month"></label>'
       +who+'<button type="button" class="morebtn" data-more aria-label="More options">⋯</button>'
+      +(b.every>1?'<div class="rep">↻ '+repeatsText(b)+(active(b)?" — due this cycle":" — not due this cycle")+'</div>':'')
       +'<div class="extra"><select class="in" data-f="cat" aria-label="Category">'+catOpts(b.cat)+'</select>'
       +'<input class="in note" data-f="note" value="'+esc(b.note||"")+'" placeholder="Note (optional)" aria-label="Note">'
       +'<label class="chk"><input type="checkbox" data-f="once"'+(b.once?" checked":"")+'> This cycle only</label>'
+      +'<label class="field" style="flex:0 1 auto"><span>Repeats</span><select data-f="every">'+everyOpts(b.every)+'</select></label>'
+      +(b.every>1?'<label class="field" style="flex:0 1 auto"><span>'+(b.every===12?"In":"Starting")+'</span><select data-f="from">'+monthOpts(b.from)+'</select></label>':'')
       +'<label class="chk"><input type="checkbox" data-f="setAside"'+(b.setAside?" checked":"")+'> Set aside</label>'
       +(b.split.length?'<label class="chk"><input type="checkbox" data-f="custom"'+(b.custom?" checked":"")+'> Custom split %</label>':'')
       +'<button type="button" class="btn danger sm" data-del="'+b.id+'">Delete</button>'+cust+'</div></div>';
@@ -818,17 +910,17 @@ function renderPeople(k,now){
       +'<div class="prow2"><label class="field" style="flex:1 1 220px"><span>Pays you</span><select data-pf="payRule"><option value="lastFri"'+(p.payRule==="lastFri"?" selected":"")+'>Last Friday of the month</option><option value="day"'+(p.payRule==="day"?" selected":"")+'>On a set day</option></select></label>'
       +(p.payRule==="day"?'<label class="field" style="width:110px"><span>Day</span><input type="number" inputmode="numeric" min="1" max="31" data-pf="payDay" value="'+p.payDay+'"></label>':'')+'</div>'
       +'<div class="prow2"><label class="field" style="flex:1 1 180px"><span>This cycle due</span><input type="date" data-due="'+p.id+'" value="'+iso(d)+'" min="'+iso(cycleStart())+'" max="'+iso(cycleEnd())+'"></label>'
-      +'<label class="field" style="flex:1 1 120px"><span>Got £</span><input type="number" inputmode="decimal" min="0" step="0.01" data-recv="'+p.id+'" value="'+esc(S.cycle.received[p.id]||"")+'" placeholder="0.00"></label>'
+      +'<label class="field" style="flex:1 1 120px"><span>Got '+SYM()+'</span><input type="number" inputmode="decimal" min="0" step="0.01" data-recv="'+p.id+'" value="'+esc(S.cycle.received[p.id]||"")+'" placeholder="0.00"></label>'
       +'<button type="button" class="btn sm '+(x.owes<0.005&&x.share>0?"":"good")+'" data-markp="'+p.id+'">'+(x.owes<0.005&&x.share>0?"Undo":"Mark paid")+'</button></div>'
       +'<div class="status" data-status="'+p.id+'"></div>'
       +(x.bills.length?'<div class="tbl"><div class="tr th"><span>Bill</span><span>Day</span><span>Amount</span><span>'+esc(p.name)+'</span></div>'+rows+'<div class="tr tot"><span>Total</span><span></span><span class="num">'+gbp(x.bills.reduce(function(s,r){return s+r.b.amount;},0))+'</span><span class="num their">'+gbp(x.share)+'</span></div></div>'
         +'<div class="prow2"><button type="button" class="btn soft" data-share="'+p.id+'">Share with '+esc(p.name)+'</button></div><textarea class="share" data-sharetext="'+p.id+'" readonly hidden></textarea>'
         :'<p class="hint">No bills shared with '+esc(p.name)+' yet — tap their initial on bills in the <b>Bills</b> tab.</p>')
-      +'<details class="pay"'+(th?" open":"")+'><summary>Estimated take-home</summary>'
-      +'<div class="prow2"><label class="field" style="flex:1 1 160px"><span>Salary £/yr</span><input type="number" inputmode="decimal" min="0" step="100" data-pf="salary" value="'+(p.salary||"")+'" placeholder="0"></label>'
+      +(region()==="none"?'':'<details class="pay"'+(th?" open":"")+'><summary>Estimated take-home (UK)</summary>'
+      +'<div class="prow2"><label class="field" style="flex:1 1 160px"><span>Salary '+SYM()+'/yr</span><input type="number" inputmode="decimal" min="0" step="100" data-pf="salary" value="'+(p.salary||"")+'" placeholder="0"></label>'
       +'<label class="field" style="width:130px"><span>Pension %</span><input type="number" inputmode="decimal" min="0" max="100" step="0.5" data-pf="pension" value="'+p.pension+'"></label></div>'
       +'<div data-th="'+p.id+'"></div>'
-      +'<p class="hint">Rough guide using 2026/27 England rates: £12,570 tax-free, 20% basic tax, 8% National Insurance, pension on earnings above £6,240. Standard tax code, no student loan. Not included when you share.</p></details>'
+      +'<p class="hint">Rough guide using 2026/27 England rates: £12,570 tax-free, 20% basic tax, 8% National Insurance, pension on earnings above £6,240. Standard tax code, no student loan'+(region()==="sco"?'. Scottish income tax bands differ slightly, so treat this as approximate':'')+'. Not included when you share.</p></details>')
       +'</section>';
   }).join("")||'<div class="empty">No one else yet. Tap <b>+ Add a person</b> to add a partner or housemate.</div>';
   paintPeopleLive(k);
@@ -866,8 +958,13 @@ function renderSum(k){
 }
 
 /* Settings */
+function fillSelect(el,map,val){if(el.options.length!==Object.keys(map).length)el.innerHTML=Object.keys(map).map(function(k){return '<option value="'+k+'">'+esc(map[k])+'</option>';}).join("");el.value=val;}
 function renderSettings(){
   [["sName","name"],["sInc","income"],["sPay","payday"],["sBig","big"]].forEach(function(f){var i=$(f[0]);if(document.activeElement!==i)i.value=S.settings[f[1]];});
+  document.querySelectorAll("[data-big]").forEach(function(b){b.classList.toggle("on",b.getAttribute("data-big")===S.settings.bigMode);});
+  $("bigAmtRow").hidden=S.settings.bigMode!=="fixed";
+  $("bigHelp").textContent=S.settings.bigMode==="fixed"?"Only days over your amount":"Your 3 heaviest days, plus any day with 10%+ of the cycle's bills";
+  fillSelect($("sCur"),CURRENCIES,S.settings.currency); fillSelect($("sReg"),REGIONS,S.settings.region);
   Array.prototype.forEach.call(document.querySelectorAll("[data-theme-set]"),function(b){b.classList.toggle("on",b.getAttribute("data-theme-set")===S.settings.theme);});
   $("ver").textContent="v"+VERSION;
   var le=S.meta.lastExport;
@@ -904,7 +1001,7 @@ $("bigs").addEventListener("click",function(e){var t=e.target.closest("[data-jum
   if(g)g.scrollIntoView({behavior:"smooth",block:"start"});});
 $("payList").addEventListener("click",function(e){
   var ta=e.target.closest("[data-tickall]");
-  if(ta){var d=ta.getAttribute("data-tickall"),u=snap(),n=0;S.bills.forEach(function(b){if(dkey(b.day)===d&&!S.cycle.paid[b.id]&&!S.cycle.skipped[b.id]){S.cycle.paid[b.id]=1;n++;}});commit();toast("Paid "+n+" bills on "+fmtDay(fromIso(d)),u);return;}
+  if(ta){var d=ta.getAttribute("data-tickall"),u=snap(),n=0;current().forEach(function(b){if(dkey(b.day)===d&&!S.cycle.paid[b.id]&&!S.cycle.skipped[b.id]){S.cycle.paid[b.id]=1;n++;}});commit();toast("Paid "+n+" bills on "+fmtDay(fromIso(d)),u);return;}
   var sk=e.target.closest("[data-skip]"); if(sk){toggleSkip(sk.getAttribute("data-skip"));return;}
   var mp=e.target.closest("[data-markp]"); if(mp){markPerson(mp.getAttribute("data-markp"));return;}
   var b=e.target.closest(".bill[data-id]"); if(b) togglePaid(b.getAttribute("data-id"));
@@ -929,7 +1026,7 @@ rows.addEventListener("input",function(e){
   else if(t.hasAttribute("data-cust")){var v2=num(t.value);if(v2===null)return;b.custom=b.custom||{};b.custom[t.getAttribute("data-cust")]=Math.min(100,Math.max(0,v2));
     var me=t.closest(".customs").querySelector(".me"),sh=shares(b);if(me)me.textContent="You pay "+Math.round(sh.me*100)+"% · "+gbp(b.amount*sh.me);}
   else return;
-  save(); $("billsTot").innerHTML=S.bills.length+" bills · <b class=\"num\">"+gbp(sumAmt(S.bills))+"</b> a month";
+  save(); $("billsTot").innerHTML=billsTotText(calc());
 });
 rows.addEventListener("change",function(e){
   var t=e.target,b=rowBill(t); if(!b) return; var f=t.getAttribute("data-f");
@@ -937,11 +1034,13 @@ rows.addEventListener("change",function(e){
   else if(f==="cat"){b.cat=t.value;}
   else if(f==="once"){if(t.checked)b.once=cycleKey();else delete b.once;}
   else if(f==="setAside"){if(t.checked)b.setAside=true;else delete b.setAside;}
+  else if(f==="every"){var ev=parseInt(t.value,10);if(ev>1){b.every=ev;if(b.from==null)b.from=cycleDate(b.day).getMonth();}else{delete b.every;delete b.from;}}
+  else if(f==="from"){b.from=parseInt(t.value,10)||0;}
   else if(f==="custom"){if(t.checked){b.custom={};var n=b.split.length+1;b.split.forEach(function(id){b.custom[id]=Math.round(100/n);});}else delete b.custom;}
   else if(f==="amount"){var v=num(t.value);if(v===null||v<0)t.value=b.amount;}
   else if(f==="name"){if(!t.value.trim()){b.name="Bill";t.value=b.name;}}
   save();
-  if(["day","cat","once","setAside","custom"].indexOf(f)>=0){t.blur();render();}
+  if(["day","cat","once","setAside","custom","every","from"].indexOf(f)>=0){t.blur();render();}
 });
 rows.addEventListener("focusout",function(){setTimeout(function(){var a=document.activeElement;if(!a||!a.closest||!a.closest("#billRows"))render();},0);});
 rows.addEventListener("click",function(e){
@@ -1018,6 +1117,9 @@ $("setBtn").addEventListener("click",function(){setTab(tab==="settings"?"now":"s
     commit();});
 });
 function rollCycleSafe(){var keep=clone(S.cycle);rollCycle();S.cycle.paid=keep.paid;S.cycle.skipped=keep.skipped;S.cycle.balance=keep.balance;S.cycle.balanceAt=keep.balanceAt;S.cycle.received=keep.received;}
+document.querySelectorAll("[data-big]").forEach(function(b){b.addEventListener("click",function(){S.settings.bigMode=b.getAttribute("data-big");commit();});});
+$("sCur").addEventListener("change",function(e){S.settings.currency=e.target.value;commit();});
+$("sReg").addEventListener("change",function(e){S.settings.region=e.target.value;_hol={};commit();});
 document.querySelectorAll("[data-theme-set]").forEach(function(b){b.addEventListener("click",function(){S.settings.theme=b.getAttribute("data-theme-set");commit();});});
 if(window.matchMedia) matchMedia("(prefers-color-scheme: dark)").addEventListener("change",function(){if(S&&S.settings.theme==="auto")applyTheme();});
 $("resetCycle").addEventListener("click",function(){var u=clone(S.cycle);var k=S.cycle.key;S.cycle=blankCycle();S.cycle.key=k;commit();toast("Cycle reset",function(){S.cycle=u;commit();});});
@@ -1034,12 +1136,20 @@ function exportData(){
     navigator.share({files:[file],title:"Tally backup"}).then(function(){toast("Backup saved");render();}).catch(function(err){if(!err||err.name!=="AbortError")download(data,name);});
   } else download(data,name);
 }
-function download(data,name){
-  var url=URL.createObjectURL(new Blob([data],{type:"application/json"}));
+function download(data,name,type){
+  var url=URL.createObjectURL(new Blob([data],{type:type||"application/json"}));
   var a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();
-  setTimeout(function(){URL.revokeObjectURL(url);a.remove();},1500); toast("Backup downloaded"); render();
+  setTimeout(function(){URL.revokeObjectURL(url);a.remove();},1500); toast(/csv/.test(type||"")?"CSV downloaded":"Backup downloaded"); render();
 }
 $("exportBtn").addEventListener("click",exportData);
+$("csvBtn").addEventListener("click",function(){
+  var q=function(v){v=String(v==null?"":v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;};
+  var head=["Bill","Amount","Day","Repeats","Category","Split with","Your share","Notes"];
+  var rows=S.bills.slice().sort(function(a,b){return rank(a.day)-rank(b.day);}).map(function(b){var sh=shares(b);
+    return [b.name,b.amount.toFixed(2),b.day,repeatsText(b)||"Monthly",(CATS[b.cat]||CATS.other).label,b.split.map(function(id){var p=person(id);return p?p.name+" "+Math.round(sh[id]*100)+"%":"";}).filter(Boolean).join("; "),(b.amount*sh.me).toFixed(2),(b.once?"One-off. ":"")+(b.note||"")];});
+  var csv=[head].concat(rows).map(function(r){return r.map(q).join(",");}).join("\r\n");
+  download("\ufeff"+csv,"tally-bills-"+iso(today0())+".csv","text/csv");
+});
 var pendingImport=null;
 function startImport(){$("fileIn").value="";$("fileIn").click();}
 $("importBtn").addEventListener("click",startImport);
@@ -1061,12 +1171,19 @@ $("fileIn").addEventListener("change",function(e){
   r.readAsText(f);
 });
 
+$("startSteps").addEventListener("click",function(e){var b=e.target.closest("[data-go]");if(!b)return;var g=b.getAttribute("data-go");
+  if(g==="bal"){$("bal").focus();return;} setTab(g); if(g==="bills"&&!S.bills.length)$("addBill").click();});
+$("startHide").addEventListener("click",function(){S.settings.hideStart=true;commit();});
+
 // Welcome
 $("wStart").addEventListener("click",function(){
   S=blank(); S.settings.name=($("wName").value||"").trim().slice(0,40)||"You"; S.settings.income=Math.max(0,num($("wIncome").value)||0);
   var d=parseInt($("wPayday").value,10); if(d>=1&&d<=28) S.settings.payday=d;
+  S.settings.currency=$("wCur").value||"GBP"; S.settings.region=$("wReg").value||"ew";
   rollCycle(); commit(); setTab("bills"); toast("Welcome! Add your first bill");
 });
+fillSelect($("wCur"),CURRENCIES,"GBP"); fillSelect($("wReg"),REGIONS,"ew");
+$("wCur").addEventListener("change",function(){var c=$("wCur").value;document.querySelectorAll("#welcome .cs").forEach(function(e){e.textContent=(0).toLocaleString("en-GB",{style:"currency",currency:c,maximumFractionDigits:0}).replace(/[\d\s.,]/g,"");});});
 $("wSample").addEventListener("click",function(){
   S=blank(); S.settings.name="You"; S.settings.income=2400; S.settings.payday=25;
   S.people=[{id:"p_sam",name:"Sam",color:PCOLORS[1],payRule:"lastFri",payDay:1,salary:28000,pension:5},{id:"p_alex",name:"Alex",color:PCOLORS[2],payRule:"day",payDay:28,salary:0,pension:5}];
@@ -1079,7 +1196,8 @@ $("wSample").addEventListener("click",function(){
     {id:"phone",name:"Phone",amount:22,day:8,cat:"comms",split:[]},
     {id:"gym",name:"Gym",amount:30,day:1,cat:"leisure",split:[]},
     {id:"stream",name:"Streaming",amount:11,day:15,cat:"subs",split:["p_sam"],note:"Shared account"},
-    {id:"car",name:"Car insurance",amount:46,day:27,cat:"car",split:[]}
+    {id:"car",name:"Car insurance",amount:46,day:27,cat:"car",split:[]},
+    {id:"tvl",name:"TV licence",amount:174.5,day:10,cat:"home",split:["p_sam","p_alex"],every:12,from:new Date().getMonth()}
   ];
   rollCycle(); commit(); setTab("now"); toast("Example data loaded — erase it in Settings any time");
 });
@@ -1119,6 +1237,7 @@ if("serviceWorker" in navigator&&/^https?:/.test(location.protocol)){
 }
 
 // Boot
+if(loadError){toast("Couldn't read your saved data — it's been kept safe. Tap ↻ to try again.");}
 if(S){rollCycle();save();}
 if(["now","bills","people","sum","settings"].indexOf(tab)<0) tab="now";
 setTab(tab);
