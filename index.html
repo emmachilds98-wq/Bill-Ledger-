@@ -475,7 +475,7 @@ textarea.share{width:100%;min-height:160px;margin-top:10px;font:12.5px/1.5 ui-mo
 <script>
 (function(){
 "use strict";
-var VERSION="1.1.0";
+var VERSION="1.1.1";
 var LS="tally:v1";
 
 /* ---------- reference data ---------- */
@@ -729,9 +729,11 @@ function renderStart(){
     {t:"Set your take-home pay",done:S.settings.income>0,go:"settings"},
     {t:"Add anyone who chips in",done:S.people.length>0,go:"people",opt:true},
     {t:"Type in your bank balance",done:num(S.cycle.balance)!==null,go:"bal"},
-    {t:"Export a backup",done:S.meta.lastExport>0,go:"settings"}];
+    {t:"Export a backup",done:S.meta.lastExport>0,go:"settings",opt:true}];
   var left=steps.filter(function(x){return !x.done&&!x.opt;}).length;
-  $("startCard").hidden=S.settings.hideStart||left===0;
+  // once the essentials are done, retire the card for good (it shouldn't come back when the balance clears on payday)
+  if(left===0&&!S.settings.hideStart){S.settings.hideStart=true;save();}
+  $("startCard").hidden=S.settings.hideStart;
   $("startSteps").innerHTML=steps.map(function(x,i){return '<button type="button" class="step'+(x.done?" done":"")+'" data-go="'+x.go+'"><i>'+(x.done?"✓":i+1)+'</i>'+x.t+(x.opt?' <small>optional</small>':'')+'</button>';}).join("");
 }
 function renderNow(k,now){
