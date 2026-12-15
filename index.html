@@ -2,7 +2,7 @@
 <html lang="en-GB" data-theme="dark">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <title>Tally — household bills</title>
 <meta name="description" content="Track household bills, who's paid what and what you can spend. Works offline; your data stays on your device.">
 <meta name="theme-color" content="#0e0f1f" id="themeColor">
@@ -34,7 +34,8 @@
   --shadow:0 1px 2px rgba(28,25,64,.05),0 10px 28px rgba(28,25,64,.08);color-scheme:light;
 }
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
+html{-webkit-text-size-adjust:100%;overflow-x:clip}
+body{overflow-x:clip}
 body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,system-ui,sans-serif;-webkit-font-smoothing:antialiased;
   background-image:radial-gradient(60vmax 40vmax at 0% -10%,var(--bg-glow1),transparent 60%),radial-gradient(50vmax 40vmax at 110% 10%,var(--bg-glow2),transparent 60%),radial-gradient(50vmax 40vmax at 50% 120%,var(--bg-glow3),transparent 60%);background-attachment:fixed}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -282,6 +283,10 @@ textarea.share{width:100%;min-height:160px;margin-top:10px;font:12.5px/1.5 ui-mo
 .toast.show{transform:translate(-50%,0);opacity:1;pointer-events:auto}
 .toast span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .toast button{flex:none;border:none;background:none;color:var(--pink);font-weight:800;font-size:14px;padding:4px 6px}
+/* iPhone zooms into any field with text under 16px — keep every field at 16px+ on touch screens */
+@media (hover:none),(pointer:coarse){input,select,textarea,.field input,.field select,.in,select.in,.prow .field input,.customs .field input{font-size:16px!important}}
+.spin svg{animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -294,6 +299,7 @@ textarea.share{width:100%;min-height:160px;margin-top:10px;font:12.5px/1.5 ui-mo
     </div>
     <div class="topr">
       <span class="pill" id="datePill"><span class="dot"></span><b id="todayLbl">—</b><span class="lbl">· cycle <b id="cycleLbl">—</b></span></span>
+      <button class="iconbtn" id="refreshBtn" type="button" aria-label="Refresh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 4v5h-5"/></svg></button>
       <button class="iconbtn" id="setBtn" type="button" aria-label="Settings and backup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span class="badge" id="setBadge" hidden></span></button>
     </div>
   </header>
@@ -427,7 +433,7 @@ textarea.share{width:100%;min-height:160px;margin-top:10px;font:12.5px/1.5 ui-mo
 <script>
 (function(){
 "use strict";
-var VERSION="1.0.0";
+var VERSION="1.0.1";
 var LS="tally:v1";
 
 /* ---------- reference data ---------- */
@@ -1062,10 +1068,25 @@ document.querySelectorAll("[data-tab]").forEach(function(b){b.addEventListener("
 var lastDay=today0().getTime();
 document.addEventListener("visibilitychange",function(){if(document.visibilityState!=="visible"||!S)return;var t=today0().getTime();if(t===lastDay)return;lastDay=t;if(rollCycle())save();render();});
 
+// Refresh: pick up any app update, then reload (works offline too — it reloads from the saved copy)
+var swReg=null;
+$("refreshBtn").addEventListener("click",function(){
+  var b=$("refreshBtn"); b.classList.add("spin"); save();
+  function reload(){location.reload();}
+  if(!swReg||!navigator.onLine){setTimeout(reload,250);return;}
+  swReg.update().then(function(){
+    var w=swReg.waiting||swReg.installing;
+    if(w){navigator.serviceWorker.addEventListener("controllerchange",reload,{once:true});
+      if(w.state==="installed")w.postMessage("skipWaiting");else w.addEventListener("statechange",function(){if(w.state==="installed")w.postMessage("skipWaiting");});
+      setTimeout(reload,4000);}
+    else reload();
+  }).catch(reload);
+});
+
 // Offline support
 if("serviceWorker" in navigator&&/^https?:/.test(location.protocol)){
   window.addEventListener("load",function(){
-    navigator.serviceWorker.register("sw.js").then(function(reg){
+    navigator.serviceWorker.register("sw.js").then(function(reg){ swReg=reg;
       reg.addEventListener("updatefound",function(){var w=reg.installing;if(!w)return;w.addEventListener("statechange",function(){
         if(w.state==="installed"&&navigator.serviceWorker.controller) toast("A new version of Tally is ready",function(){
           navigator.serviceWorker.addEventListener("controllerchange",function(){location.reload();},{once:true});
