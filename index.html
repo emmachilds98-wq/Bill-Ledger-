@@ -105,6 +105,8 @@ select.in{padding:8px 9px;font-size:14px}
 .chip{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:750;letter-spacing:.03em;text-transform:uppercase;padding:2px 7px;border-radius:6px;background:var(--accent-wash);color:var(--accent-ink);margin-right:5px;vertical-align:1px}
 .chip.once{background:var(--warn-wash);color:var(--warn)}
 .chip.aside{background:var(--good-wash);color:var(--good)}
+.chip.pay{background:var(--card3);color:var(--muted)}
+.chip.pay.act{background:var(--warn-wash);color:var(--warn)}
 .chip.rep{background:rgba(56,189,248,.16);color:var(--sky)}
 .brow .rep{grid-column:1/-1;font-size:11.5px;color:var(--sky);font-weight:650;margin-top:-2px}
 i.cs{font-style:normal}
@@ -382,7 +384,7 @@ textarea.share{width:100%;min-height:160px;margin-top:10px;font:12.5px/1.5 ui-mo
     <section class="card">
       <div class="setrow"><div><div class="round" style="font-size:19px;font-weight:750">Your bills</div><div class="muted" style="font-size:13px" id="billsTot">—</div></div>
         <button class="btn primary sm" id="addBill" type="button">+ Add a bill</button></div>
-      <p class="hint">Edit names, amounts and days straight in the list. Tap a person's initial to split a bill with them (equal shares). Tap ⋯ for category, note, custom split %, one-off or delete.</p>
+      <p class="hint">Edit names, amounts and days straight in the list. Tap a person's initial to split a bill with them (equal shares). Tap ⋯ for category, note, how it's paid, custom split %, repeats, one-off or delete.</p>
     </section>
     <div id="billRows" class="brows"></div>
   </div>
@@ -452,6 +454,7 @@ textarea.share{width:100%;min-height:160px;margin-top:10px;font:12.5px/1.5 ui-mo
       <details><summary>Free to spend</summary><p>This is the balance you type in, minus every bill still to pay this cycle, plus money housemates still owe you. Until their money lands, it shows what you'd have <i>without</i> it too. Update your balance whenever you check your bank. Tally shows how old the number is.</p></details>
       <details><summary>Splitting bills</summary><p>Add people in <b>People</b>, then tap their initials on any bill in <b>Bills</b> to share it equally. Need a different split, like 60/40? Tap ⋯ and choose <b>Custom split %</b>. Bills come out of your account, and each person's card shows what they owe and when, with a <b>Share</b> button that sends them just their list.</p></details>
       <details><summary>Skip, one-off and repeating bills</summary><p><b>Skip</b> leaves a bill out of this cycle only. A <b>one-off</b> (⋯ → This cycle only) is added for this cycle and then disappears. <b>Repeats</b> (⋯) handles bills that come every 3, 6 or 12 months, like car tax or an annual subscription. They only count in the months they're due.</p></details>
+      <details><summary>How each bill is paid</summary><p>Tap ⋯ on a bill and pick <b>Paid by</b>: Direct debit, Paid manually, PayPal, Cash or Other. It's optional. Bills you pay manually or in cash show an amber tag on the Now screen so you remember to pay them yourself.</p></details>
       <details><summary>Set aside</summary><p>Use this for money you move out on payday, such as a mortgage paid from another account. It still counts as a bill, but it's tagged so you know it's handled.</p></details>
       <details><summary>Weekends &amp; bank holidays</summary><p>When a bill date lands on a weekend or bank holiday, Tally shows the next working day, which is when direct debits usually leave. Choose your area under <b>Bank holidays</b> below.</p></details>
       <details><summary>Your data &amp; backups</summary><p>Everything is stored only in this browser on this device. There's no account and nothing is uploaded. <b>Export backup</b> saves a file you can keep in iCloud or Google Drive, or import on another phone. Clearing your browser data or deleting the app removes your bills, so back up now and then.</p></details>
@@ -475,7 +478,7 @@ textarea.share{width:100%;min-height:160px;margin-top:10px;font:12.5px/1.5 ui-mo
 <script>
 (function(){
 "use strict";
-var VERSION="1.1.1";
+var VERSION="1.2.0";
 var LS="tally:v1";
 
 /* ---------- reference data ---------- */
@@ -491,6 +494,7 @@ var CATS={
   leisure:{label:"Leisure",color:"#c084fc"},
   other:{label:"Other",color:"#94a3b8"}
 };
+var PAYWAYS={dd:"Direct debit",manual:"Paid manually",paypal:"PayPal",cash:"Cash",other:"Other"};
 var PCOLORS=["#f472b6","#38bdf8","#fbbf24","#a3e635","#2dd4bf","#fb923c","#c084fc","#f87171"];
 var ME_COLOR="#a78bfa";
 
@@ -530,6 +534,7 @@ function cleanBill(b){
   if(b.note) out.note=String(b.note).slice(0,200);
   if(b.once) out.once=String(b.once);
   if(b.setAside) out.setAside=true;
+  if(PAYWAYS[b.pay]) out.pay=b.pay;
   var ev=parseInt(b.every,10); if([2,3,4,6,12].indexOf(ev)>=0){out.every=ev;out.from=Math.min(11,Math.max(0,parseInt(b.from,10)||0));}
   if(b.custom&&typeof b.custom==="object"){var c={};Object.keys(b.custom).forEach(function(k){var v=+b.custom[k];if(v>=0&&v<=100)c[k]=v;});if(Object.keys(c).length) out.custom=c;}
   return out;
@@ -818,6 +823,7 @@ function billSub(b){
   var sh=shares(b), parts=[];
   if(b.once) parts.push('<span class="chip once">One-off</span>');
   if(b.setAside) parts.push('<span class="chip aside">Set aside</span>');
+  if(b.pay) parts.push('<span class="chip pay'+((b.pay==="manual"||b.pay==="cash")?" act":"")+'">'+PAYWAYS[b.pay]+'</span>');
   if(b.every>1) parts.push('<span class="chip rep">'+(b.every===12?"Yearly":"Every "+b.every+" mo")+'</span>');
   Object.keys(sh).forEach(function(id){if(id==="me")return;var p=person(id);if(p&&sh[id]>0)parts.push(av(p.name,p.color,' title="'+esc(p.name)+'"')+'<span style="margin-right:4px">'+gbp(b.amount*sh[id])+'</span>');});
   if(b.note) parts.push('<span>'+esc(b.note)+'</span>');
@@ -883,6 +889,7 @@ function renderBills(k){
       +'<div class="extra"><select class="in" data-f="cat" aria-label="Category">'+catOpts(b.cat)+'</select>'
       +'<input class="in note" data-f="note" value="'+esc(b.note||"")+'" placeholder="Note (optional)" aria-label="Note">'
       +'<label class="chk"><input type="checkbox" data-f="once"'+(b.once?" checked":"")+'> This cycle only</label>'
+      +'<label class="field" style="flex:0 1 auto"><span>Paid by</span><select data-f="pay"><option value="">—</option>'+Object.keys(PAYWAYS).map(function(k){return '<option value="'+k+'"'+(b.pay===k?" selected":"")+'>'+PAYWAYS[k]+'</option>';}).join("")+'</select></label>'
       +'<label class="field" style="flex:0 1 auto"><span>Repeats</span><select data-f="every">'+everyOpts(b.every)+'</select></label>'
       +(b.every>1?'<label class="field" style="flex:0 1 auto"><span>'+(b.every===12?"In":"Starting")+'</span><select data-f="from">'+monthOpts(b.from)+'</select></label>':'')
       +'<label class="chk"><input type="checkbox" data-f="setAside"'+(b.setAside?" checked":"")+'> Set aside</label>'
@@ -1038,11 +1045,12 @@ rows.addEventListener("change",function(e){
   else if(f==="setAside"){if(t.checked)b.setAside=true;else delete b.setAside;}
   else if(f==="every"){var ev=parseInt(t.value,10);if(ev>1){b.every=ev;if(b.from==null)b.from=cycleDate(b.day).getMonth();}else{delete b.every;delete b.from;}}
   else if(f==="from"){b.from=parseInt(t.value,10)||0;}
+  else if(f==="pay"){if(PAYWAYS[t.value])b.pay=t.value;else delete b.pay;}
   else if(f==="custom"){if(t.checked){b.custom={};var n=b.split.length+1;b.split.forEach(function(id){b.custom[id]=Math.round(100/n);});}else delete b.custom;}
   else if(f==="amount"){var v=num(t.value);if(v===null||v<0)t.value=b.amount;}
   else if(f==="name"){if(!t.value.trim()){b.name="Bill";t.value=b.name;}}
   save();
-  if(["day","cat","once","setAside","custom","every","from"].indexOf(f)>=0){t.blur();render();}
+  if(["day","cat","once","setAside","custom","every","from","pay"].indexOf(f)>=0){t.blur();render();}
 });
 rows.addEventListener("focusout",function(){setTimeout(function(){var a=document.activeElement;if(!a||!a.closest||!a.closest("#billRows"))render();},0);});
 rows.addEventListener("click",function(e){
@@ -1146,9 +1154,9 @@ function download(data,name,type){
 $("exportBtn").addEventListener("click",exportData);
 $("csvBtn").addEventListener("click",function(){
   var q=function(v){v=String(v==null?"":v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;};
-  var head=["Bill","Amount","Day","Repeats","Category","Split with","Your share","Notes"];
+  var head=["Bill","Amount","Day","Repeats","Paid by","Category","Split with","Your share","Notes"];
   var rows=S.bills.slice().sort(function(a,b){return rank(a.day)-rank(b.day);}).map(function(b){var sh=shares(b);
-    return [b.name,b.amount.toFixed(2),b.day,repeatsText(b)||"Monthly",(CATS[b.cat]||CATS.other).label,b.split.map(function(id){var p=person(id);return p?p.name+" "+Math.round(sh[id]*100)+"%":"";}).filter(Boolean).join("; "),(b.amount*sh.me).toFixed(2),(b.once?"One-off. ":"")+(b.note||"")];});
+    return [b.name,b.amount.toFixed(2),b.day,repeatsText(b)||"Monthly",PAYWAYS[b.pay]||"",(CATS[b.cat]||CATS.other).label,b.split.map(function(id){var p=person(id);return p?p.name+" "+Math.round(sh[id]*100)+"%":"";}).filter(Boolean).join("; "),(b.amount*sh.me).toFixed(2),(b.once?"One-off. ":"")+(b.note||"")];});
   var csv=[head].concat(rows).map(function(r){return r.map(q).join(",");}).join("\r\n");
   download("\ufeff"+csv,"tally-bills-"+iso(today0())+".csv","text/csv");
 });
@@ -1190,14 +1198,14 @@ $("wSample").addEventListener("click",function(){
   S=blank(); S.settings.name="You"; S.settings.income=2400; S.settings.payday=25;
   S.people=[{id:"p_sam",name:"Sam",color:PCOLORS[1],payRule:"lastFri",payDay:1,salary:28000,pension:5},{id:"p_alex",name:"Alex",color:PCOLORS[2],payRule:"day",payDay:28,salary:0,pension:5}];
   S.bills=[
-    {id:"rent",name:"Rent",amount:1350,day:1,cat:"home",split:["p_sam","p_alex"]},
-    {id:"energy",name:"Energy",amount:165,day:5,cat:"home",split:["p_sam","p_alex"]},
+    {id:"rent",name:"Rent",amount:1350,day:1,cat:"home",split:["p_sam","p_alex"],pay:"manual"},
+    {id:"energy",name:"Energy",amount:165,day:5,cat:"home",split:["p_sam","p_alex"],pay:"dd"},
     {id:"ctax",name:"Council tax",amount:180,day:1,cat:"home",split:["p_sam","p_alex"]},
     {id:"wifi",name:"Broadband",amount:32,day:12,cat:"comms",split:["p_sam","p_alex"]},
     {id:"water",name:"Water",amount:48,day:20,cat:"home",split:["p_sam","p_alex"],custom:{p_sam:40,p_alex:20}},
     {id:"phone",name:"Phone",amount:22,day:8,cat:"comms",split:[]},
     {id:"gym",name:"Gym",amount:30,day:1,cat:"leisure",split:[]},
-    {id:"stream",name:"Streaming",amount:11,day:15,cat:"subs",split:["p_sam"],note:"Shared account"},
+    {id:"stream",name:"Streaming",amount:11,day:15,cat:"subs",split:["p_sam"],note:"Shared account",pay:"paypal"},
     {id:"car",name:"Car insurance",amount:46,day:27,cat:"car",split:[]},
     {id:"tvl",name:"TV licence",amount:174.5,day:10,cat:"home",split:["p_sam","p_alex"],every:12,from:new Date().getMonth()}
   ];

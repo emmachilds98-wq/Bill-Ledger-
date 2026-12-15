@@ -31,7 +31,7 @@ See what's due, who owes you what, and what you can actually spend before payday
 | Screen | Highlights |
 |---|---|
 | **Now** | **Free to spend**, including money people still owe you, with a reminder of when it lands · paid/left progress · **Big bill days**, picked automatically from your heaviest days · a to-pay list by date: tick, **Tick all**, **Skip**, **Undo** · weekend & bank-holiday warnings |
-| **Bills** | Edit names, amounts and days in place · tap a person's initial to split a bill · ⋯ for category, note, **custom split %**, **repeats** (monthly, quarterly, yearly…), **one-off** (this cycle only), **set aside** |
+| **Bills** | Edit names, amounts and days in place · tap a person's initial to split a bill · ⋯ for category, note, **paid by** (direct debit, manual, PayPal, cash, other), **custom split %**, **repeats** (monthly, quarterly, yearly…), **one-off** (this cycle only), **set aside** |
 | **People** | Any number of housemates · each one's payday (last Friday of the month or a set day) · log what they've sent · their shared-bills table · **Share** sends them only their part · optional UK take-home estimate |
 | **Summary** | Your take-home, your share, what's left · **who pays what** · **where it goes** by category |
 | **Settings** ⚙ | Currency (14 options) · UK bank holidays (England & Wales, Scotland, Northern Ireland, or weekends only) · dark/light/auto theme · **Export / Import backup** · **Export CSV** for spreadsheets · built-in help |
