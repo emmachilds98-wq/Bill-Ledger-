@@ -433,7 +433,7 @@ textarea.share{width:100%;min-height:160px;margin-top:10px;font:12.5px/1.5 ui-mo
 <script>
 (function(){
 "use strict";
-var VERSION="1.0.1";
+var VERSION="1.0.2";
 var LS="tally:v1";
 
 /* ---------- reference data ---------- */
@@ -542,6 +542,28 @@ function fromIso(s){var p=String(s).split("-");var d=new Date(+p[0],+p[1]-1,+p[2
 function fmtDay(dt){return dt.toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"});}
 function fmtShort(dt){return dt.toLocaleDateString("en-GB",{day:"numeric",month:"short"});}
 function relText(dt,now){var n=Math.round((dt-now)/864e5);return n<0?"overdue "+(-n)+" day"+(n===-1?"":"s"):n===0?"today":n===1?"tomorrow":"in "+n+" days";}
+/* England & Wales bank holidays, calculated for any year (so it keeps working in 2027, 2028 …) */
+var _hol={};
+function easter(y){var a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=((h+l-7*m+114)%31)+1;return new Date(y,mo-1,da);}
+function firstMon(y,m){var d=new Date(y,m,1);while(d.getDay()!==1)d.setDate(d.getDate()+1);return d;}
+function lastMon(y,m){var d=new Date(y,m+1,0);while(d.getDay()!==1)d.setDate(d.getDate()-1);return d;}
+function holidays(y){
+  if(_hol[y]) return _hol[y];
+  var h={}, add=function(d,n){h[iso(d)]=n;};
+  var ny=new Date(y,0,1); if(ny.getDay()===6)ny.setDate(3); else if(ny.getDay()===0)ny.setDate(2); add(ny,"New Year");
+  var ea=easter(y); add(new Date(y,ea.getMonth(),ea.getDate()-2),"Good Friday"); add(new Date(y,ea.getMonth(),ea.getDate()+1),"Easter Monday");
+  add(firstMon(y,4),"May bank holiday"); add(lastMon(y,4),"Spring bank holiday"); add(lastMon(y,7),"Summer bank holiday");
+  var xd=new Date(y,11,25).getDay();
+  add(new Date(y,11,(xd===6||xd===0)?27:25),"Christmas");
+  add(new Date(y,11,(xd===5||xd===6)?28:(xd===0?26:26)),"Boxing Day");
+  if(xd===0){ add(new Date(y,11,27),"Christmas"); }           // 25th Sun → Tue 27th (26th Mon stays)
+  return (_hol[y]=h);
+}
+function holidayName(d){return holidays(d.getFullYear())[iso(d)]||"";}
+function isWorking(d){var w=d.getDay();return w!==0&&w!==6&&!holidayName(d);}
+function nextWorking(d){var x=new Date(d);while(!isWorking(x))x.setDate(x.getDate()+1);return x;}
+function prevWorking(d){var x=new Date(d);while(!isWorking(x))x.setDate(x.getDate()-1);return x;}
+function offWhy(d){return holidayName(d)?"bank holiday":"weekend";}
 function lastFridayIn(y,m){var e=new Date(y,m+1,0);while(e.getDay()!==5)e.setDate(e.getDate()-1);return e;}
 function personDue(p){
   var o=S.cycle.due[p.id]; var s=cycleStart(), e=cycleEnd();
@@ -673,11 +695,12 @@ function renderNow(k,now){
   renderNext(now);
   renderList(k,now);
 }
+function dkey(d){return iso(cycleDate(d));}
 function renderBig(k,now){
   var byDay={};
-  live().forEach(function(b){(byDay[b.day]=byDay[b.day]||[]).push(b);});
-  var big=Object.keys(byDay).map(Number).map(function(d){var it=byDay[d].slice().sort(function(a,b){return b.amount-a.amount;});
-    return {day:d,items:it,total:sumAmt(it),left:sumAmt(it.filter(function(b){return !S.cycle.paid[b.id];})),date:cycleDate(d)};})
+  live().forEach(function(b){var key=dkey(b.day);(byDay[key]=byDay[key]||[]).push(b);});
+  var big=Object.keys(byDay).map(function(key){var it=byDay[key].slice().sort(function(a,b){return b.amount-a.amount;}),dt=fromIso(key);
+    return {key:key,day:dt.getDate(),items:it,total:sumAmt(it),left:sumAmt(it.filter(function(b){return !S.cycle.paid[b.id];})),date:dt};})
     .filter(function(x){return x.total>=S.settings.big&&x.total>0;});
   big.sort(function(a,b){var ad=a.left>0.005?0:1,bd=b.left>0.005?0:1;return ad!==bd?ad-bd:a.date-b.date;});
   $("bigLeft").textContent=gbp(big.reduce(function(s,x){return s+x.left;},0));
@@ -686,23 +709,23 @@ function renderBig(k,now){
   var notes={};
   S.people.forEach(function(p){var x=k.per[p.id];if(x.share<0.005)return;var d=personDue(p),t=null;
     big.forEach(function(b){if(b.date>=d&&(!t||b.date<t.date))t=b;});
-    if(t){(notes[t.day]=notes[t.day]||[]).push(x.owes<0.005?esc(p.name)+"'s "+gbp(x.share)+" is in ✓":esc(p.name)+"'s "+gbp(x.owes)+(d<now?" was due ":" lands ")+fmtDay(d));}});
+    if(t){(notes[t.key]=notes[t.key]||[]).push(x.owes<0.005?esc(p.name)+"'s "+gbp(x.share)+" is in ✓":esc(p.name)+"'s "+gbp(x.owes)+(d<now?" was due ":" lands ")+fmtDay(d));}});
   $("bigs").innerHTML=big.length?big.map(function(x,i){
     var done=x.left<0.005, pct=x.total?(x.total-x.left)/x.total*100:0;
     var names=x.items.slice(0,3).map(function(b){return b.name;}).join(", ")+(x.items.length>3?" + "+(x.items.length-3)+" more":"");
-    var ins=[]; if(x.day===P()) ins.push("Payday lands the same day · "+gbp(S.settings.income-x.total)+" left after");
-    if(notes[x.day]) ins=ins.concat(notes[x.day]);
-    return '<button type="button" class="big'+(x===first?" next":"")+(!done&&x.date<now?" late":"")+(done?" done":"")+'" style="--c:'+colors[i%colors.length]+'" data-jump="'+x.day+'">'
-      +'<div class="bt"><span class="d round">'+x.day+'<small>'+suf(x.day)+'</small></span><span class="w">'+(done?"Paid ✓":fmtDay(x.date)+" · "+relText(x.date,now))+'</span></div>'
+    var ins=[]; if(x.key===iso(cycleStart())) ins.push("Payday lands the same day · "+gbp(S.settings.income-x.total)+" left after");
+    if(notes[x.key]) ins=ins.concat(notes[x.key]);
+    return '<button type="button" class="big'+(x===first?" next":"")+(!done&&x.date<now?" late":"")+(done?" done":"")+'" style="--c:'+colors[i%colors.length]+'" data-jump="'+x.key+'">'
+      +'<div class="bt"><span class="d round">'+x.day+'<small>'+suf(x.day)+'</small></span><span class="w">'+(done?"Paid ✓":fmtDay(x.date)+" · "+relText(x.date,now)+(!isWorking(x.date)?" · "+offWhy(x.date)+" → "+fmtDay(nextWorking(x.date)).replace(/ \w+$/,""):""))+'</span></div>'
       +'<div class="a num round">'+gbp(done?x.total:x.left)+'</div><div class="bar"><i style="width:'+pct+'%"></i></div>'
       +'<div class="n">'+esc(names)+'</div>'+(ins.length?'<div class="i">'+ins.join("<br>")+'</div>':'')+'</button>';
   }).join(""):'<div class="empty" style="grid-column:1/-1">No days with '+gbp(S.settings.big)+'+ going out.</div>';
 }
 function renderNext(now){
   var open=live().filter(function(b){return !S.cycle.paid[b.id];}),best=null;
-  open.forEach(function(b){if(best===null||rank(b.day)<rank(best))best=b.day;});
+  open.forEach(function(b){if(best===null||cycleDate(b.day)<cycleDate(best))best=b.day;});
   if(best===null){$("nextUp").textContent="all clear this cycle 🎉";return;}
-  var due=open.filter(function(b){return b.day===best;}),dt=cycleDate(best);
+  var bk=dkey(best),due=open.filter(function(b){return dkey(b.day)===bk;}),dt=cycleDate(best);
   $("nextUp").textContent=fmtDay(dt)+" ("+relText(dt,now)+") — "+gbp(sumAmt(due));
 }
 function billSub(b){
@@ -714,21 +737,21 @@ function billSub(b){
   return parts.join("");
 }
 function renderList(k,now){
-  var days={}; S.bills.forEach(function(b){(days[b.day]=days[b.day]||[]).push(b);});
-  var dset={}; Object.keys(days).forEach(function(x){dset[x]=1;}); dset[P()]=1;
-  var pdays={}; S.people.forEach(function(p){if(k.per[p.id].share>0.005){var d=personDue(p).getDate();dset[d]=1;(pdays[d]=pdays[d]||[]).push(p);}});
+  var days={}; S.bills.forEach(function(b){var key=dkey(b.day);(days[key]=days[key]||[]).push(b);});
+  var payKey=iso(cycleStart()), dset={}; Object.keys(days).forEach(function(x){dset[x]=1;}); dset[payKey]=1;
+  var pdays={}; S.people.forEach(function(p){if(k.per[p.id].share>0.005){var key=iso(personDue(p));dset[key]=1;(pdays[key]=pdays[key]||[]).push(p);}});
   var hidden=0;
-  var html=Object.keys(dset).map(Number).sort(function(a,b){var ra=rank(a),rb=rank(b);return ra-rb;}).map(function(d){
+  var html=Object.keys(dset).sort().map(function(d){
     var all=(days[d]||[]).slice().sort(function(a,b){return b.amount-a.amount;});
     var open=all.filter(function(b){return !S.cycle.paid[b.id]&&!S.cycle.skipped[b.id];});
     var shown=view==="all"?all:open; hidden+=all.length-shown.length;
-    var dt=cycleDate(d), ins="";
+    var dt=fromIso(d), ins="";
     (pdays[d]||[]).forEach(function(p){var x=k.per[p.id],got=x.owes<0.005;if(view==="todo"&&got)return;
       ins+='<div class="bill inflow person'+(got?"":" pending")+'" data-markp="'+p.id+'" role="button" tabindex="0"><span class="ck">'+(got?"✓":"+")+'</span><span class="nm"><span>'+esc(p.name)+'\'s share</span><span class="sub">'+(got?"Received":"Tap when it lands")+'</span></span><span class="amt num">+'+gbp(x.share)+'</span></div>';});
-    if(d===P()&&S.settings.income>0&&(view==="all"||dt>=now)) ins='<div class="bill inflow"><span class="ck">+</span><span class="nm"><span>Payday</span></span><span class="amt num">+'+gbp(S.settings.income)+'</span></div>'+ins;
+    if(d===payKey&&S.settings.income>0&&(view==="all"||dt>=now)) ins='<div class="bill inflow"><span class="ck">+</span><span class="nm"><span>Payday</span>'+(!isWorking(dt)?'<span class="sub">'+offWhy(dt)+' — usually paid '+fmtDay(prevWorking(dt))+'</span>':'')+'</span><span class="amt num">+'+gbp(S.settings.income)+'</span></div>'+ins;
     if(!shown.length&&!ins) return "";
-    var late=open.length&&dt<now, wk=dt.getDay(), wkn="";
-    if(open.length&&(wk===0||wk===6)){var m=new Date(dt);m.setDate(m.getDate()+(wk===6?2:1));wkn=' · <span class="wk">weekend → '+m.toLocaleDateString("en-GB",{weekday:"short",day:"numeric"})+'</span>';}
+    var late=open.length&&dt<now, wkn="";
+    if(open.length&&!isWorking(dt)){var m=nextWorking(dt);wkn=' · <span class="wk" title="'+esc(holidayName(dt)||"Weekend")+' — direct debits usually leave the next working day">'+offWhy(dt)+' → '+m.toLocaleDateString("en-GB",{weekday:"short",day:"numeric"})+'</span>';}
     var out=sumAmt(all.filter(function(b){return !S.cycle.skipped[b.id];}));
     return '<div class="dgroup" data-day="'+d+'"><div class="dh'+(late?" late":"")+'"><span><b>'+fmtDay(dt)+'</b> · '+(all.length?(open.length?relText(dt,now):"all paid"):relText(dt,now))+wkn+'</span><span class="r">'
       +(open.length>=2?'<button type="button" class="tickall" data-tickall="'+d+'">Tick all</button>':'')+(all.length?'<span class="num">'+gbp(out)+'</span>':'')+'</span></div>'
@@ -881,7 +904,7 @@ $("bigs").addEventListener("click",function(e){var t=e.target.closest("[data-jum
   if(g)g.scrollIntoView({behavior:"smooth",block:"start"});});
 $("payList").addEventListener("click",function(e){
   var ta=e.target.closest("[data-tickall]");
-  if(ta){var d=+ta.getAttribute("data-tickall"),u=snap(),n=0;S.bills.forEach(function(b){if(b.day===d&&!S.cycle.paid[b.id]&&!S.cycle.skipped[b.id]){S.cycle.paid[b.id]=1;n++;}});commit();toast("Paid "+n+" bills on the "+ord(d),u);return;}
+  if(ta){var d=ta.getAttribute("data-tickall"),u=snap(),n=0;S.bills.forEach(function(b){if(dkey(b.day)===d&&!S.cycle.paid[b.id]&&!S.cycle.skipped[b.id]){S.cycle.paid[b.id]=1;n++;}});commit();toast("Paid "+n+" bills on "+fmtDay(fromIso(d)),u);return;}
   var sk=e.target.closest("[data-skip]"); if(sk){toggleSkip(sk.getAttribute("data-skip"));return;}
   var mp=e.target.closest("[data-markp]"); if(mp){markPerson(mp.getAttribute("data-markp"));return;}
   var b=e.target.closest(".bill[data-id]"); if(b) togglePaid(b.getAttribute("data-id"));
