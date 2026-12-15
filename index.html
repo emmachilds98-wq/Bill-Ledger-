@@ -287,6 +287,13 @@ i.cs{font-style:normal}
 .acctcard summary::after{content:"›";font-size:22px;color:var(--faint);transition:transform .2s}
 .acctcard[open] summary::after{transform:rotate(90deg)}
 .acctcard .field select{min-width:0}
+.inc{display:grid;gap:8px;margin-top:12px}
+.incrow{display:grid;grid-template-columns:1fr 150px;gap:8px;align-items:center}
+.incrow .who2{display:flex;align-items:center;gap:8px;font-weight:650;font-size:14px;min-width:0}
+.incrow .who2 small{display:block;font-size:11.5px;color:var(--faint);font-weight:500}
+.incbar{display:flex;height:12px;border-radius:999px;overflow:hidden;margin-top:12px;gap:2px}
+.incbar i{display:block;height:100%}
+@media(max-width:370px){.incrow{grid-template-columns:1fr 120px}}
 .chip.acct{background:rgba(45,212,191,.16);color:var(--teal)}
 .flow{margin-top:12px;padding:10px 12px;border-radius:14px;background:var(--card2);border:1px solid var(--hair)}
 .flow .ftitle{font-size:13.5px;font-weight:650}
@@ -372,8 +379,10 @@ textarea.share{width:100%;min-height:160px;margin-top:10px;font:12.5px/1.5 ui-mo
 .start{background:var(--card);border-style:dashed}
 .steps{display:grid;gap:6px;margin-top:10px}
 .step{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:1px solid var(--hair);background:var(--card2);border-radius:12px;padding:10px 12px;font-size:14px;color:var(--ink)}
+.step .tick{flex:none;width:30px;height:30px;margin:-4px 0 -4px -4px;display:grid;place-items:center;border-radius:50%;cursor:pointer}
 .step i{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid var(--hair2);display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:900}
-.step.done{color:var(--faint);text-decoration:line-through}
+.step.done{color:var(--faint)}
+.step.done .st{text-decoration:line-through}
 .step.done i{background:var(--good);border-color:var(--good);color:#06281b}
 .step small{margin-left:auto;color:var(--faint);font-size:12px;text-decoration:none}
 /* help */
@@ -422,6 +431,13 @@ textarea.share{width:100%;min-height:160px;margin-top:10px;font:12.5px/1.5 ui-mo
       <label class="field"><span>Payday (day of month)</span><input id="wPayday" type="number" inputmode="numeric" min="1" max="28" value="15"></label>
       <label class="field"><span>Currency</span><select id="wCur"></select></label>
       <label class="field"><span>Where you live</span><select id="wReg"></select></label>
+      <label class="field"><span>Share bills with</span><input id="wPartner" type="text" autocomplete="off" placeholder="name (optional)"></label>
+      <div id="wSplitBox" hidden style="display:grid;gap:10px">
+        <label class="field"><span>Split shared bills</span><select id="wSplit"><option value="equal">Equally</option><option value="income">By income</option></select></label>
+        <label class="field" id="wPIncRow" hidden><span>Their take-home <i class="cs">£</i>/month</span><input id="wPInc" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.00"></label>
+        <div class="hint" id="wSplitNote" style="margin:0 2px" hidden></div>
+        <div class="hint" style="margin:0 2px">By income means whoever earns more pays a bigger share. You can change this any time in People.</div>
+      </div>
       <label class="field"><span>Bills are paid</span><select id="wMode"><option value="mine">From my account</option><option value="joint">Some or all from a joint account</option><option value="send">Some from someone else's account</option></select></label>
     </div>
     <div class="install" id="wInstall" hidden></div>
@@ -457,11 +473,13 @@ textarea.share{width:100%;min-height:160px;margin-top:10px;font:12.5px/1.5 ui-mo
         <label class="field" style="width:170px"><span>In it now <i class="cs">£</i></span><input id="jointBal" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.00"></label></div>
     </section>
 
-    <section class="card start" id="startCard" hidden>
-      <div class="setrow"><div class="round" style="font-size:17px;font-weight:750">Getting started</div><button type="button" class="btn sm" id="startHide">Hide</button></div>
+    <details class="card start acctcard" id="startCard" hidden open>
+      <summary><span><span class="round" style="font-size:17px;font-weight:750;display:block">Getting started</span><span class="muted" style="font-size:12.5px" id="startSum"></span></span></summary>
+      <p class="hint" style="margin:8px 0 0">Tap a step to go there. Tap its circle to tick it off yourself.</p>
       <div class="steps" id="startSteps"></div>
       <div class="install" id="startInstall" hidden style="margin:10px 0 0;max-width:none"></div>
-    </section>
+      <div class="setrow" style="margin-top:10px"><span class="hint" style="margin:0">All set? You can hide this for good.</span><button type="button" class="btn sm" id="startHide">Hide</button></div>
+    </details>
     <div class="h2"><h2 class="round">Big bill days</h2><span class="r">Still to cover <b class="num" id="bigLeft">£0</b></span></div>
     <p class="hint" style="margin:-4px 4px 10px">Next out: <b id="nextUp">—</b> · <span id="bigRuleTxt"></span></p>
     <div class="bigs" id="bigs"></div>
@@ -486,6 +504,12 @@ textarea.share{width:100%;min-height:160px;margin-top:10px;font:12.5px/1.5 ui-mo
 
   <!-- PEOPLE -->
   <div data-pane="people" hidden>
+    <details class="card acctcard" id="splitCard">
+      <summary><span><span class="round" style="font-size:17px;font-weight:750;display:block">How you split</span><span class="muted" style="font-size:12.5px" id="splitSum">Equally</span></span></summary>
+      <p class="hint" style="margin-top:10px">Shared bills are divided either <b>equally</b>, or <b>by income</b> so whoever earns more pays more. A custom % on a bill always wins.</p>
+      <div class="seg" style="margin-top:10px" id="splitSeg"><button type="button" data-split="equal">Equally</button><button type="button" data-split="income">By income</button></div>
+      <div id="splitBody"></div>
+    </details>
     <details class="card acctcard" id="acctCard">
       <summary><span><span class="round" style="font-size:17px;font-weight:750;display:block">Accounts</span><span class="muted" style="font-size:12.5px" id="acctSum">Your account</span></span></summary>
       <p class="hint" style="margin-top:10px">Each bill can come out of <b>your account</b>, a <b>joint account</b> or <b>someone else's account</b>. Set it per bill under <b>Comes out of</b>. Tally then works out who pays whom and when.</p>
@@ -553,6 +577,7 @@ textarea.share{width:100%;min-height:160px;margin-top:10px;font:12.5px/1.5 ui-mo
       <details><summary>Pay cycles</summary><p>Tally follows your pay cycle, from payday to the day before your next payday, not the calendar month. Each payday it clears the ticks, skips, balance and money received, and one-off bills drop off. Your bills and people stay.</p></details>
       <details><summary>Free to spend</summary><p>This is the balance you type in, minus every bill still to pay this cycle, plus money housemates still owe you. Until their money lands, it shows what you'd have <i>without</i> it too. Update your balance whenever you check your bank. Tally shows how old the number is.</p></details>
       <details><summary>Your account, a joint account, or someone else's</summary><p>Each bill has <b>Comes out of</b>: your account, a joint account (switch it on under <b>People → Accounts</b>) or a housemate's account. Mix them however you like: rent from the joint account, your phone from yours, the broadband from your partner's. Tally works out every transfer. Housemates pay you back for bills from your account. Everyone pays their share into the joint account. You send your share to whoever's account a bill comes from. <b>Free to spend</b> takes off your own bills and the money you still need to move, and adds what you're owed. Use <b>Set aside</b> as a label for money you move out yourself, like a mortgage paid from another account.</p></details>
+      <details><summary>Splitting by income</summary><p>In <b>People → How you split</b>, choose <b>By income</b> and enter everyone's take-home pay. Each shared bill is then split in proportion. If you earn twice as much as your partner, you pay two-thirds and they pay one-third. A salary in a person's take-home estimate can fill this in for you. A custom % on a single bill always overrides it.</p></details>
       <details><summary>Splitting bills</summary><p>Add people in <b>People</b>, then open any bill in <b>Bills</b> and tap their name under <b>Split with</b> to share it equally. Need a different split, like 60/40? Tick <b>Custom split %</b>. Bills come out of your account, and each person's card shows what they owe and when, with a <b>Share</b> button that sends them just their list.</p></details>
       <details><summary>Skip, one-off and repeating bills</summary><p><b>Skip</b> leaves a bill out of this cycle only. A <b>one-off</b> (open the bill → This cycle only) is added for this cycle and then disappears. <b>Repeats</b> handles bills that come every 3, 6 or 12 months, like car tax or an annual subscription. They only count in the months they're due.</p></details>
       <details><summary>How each bill is paid</summary><p>Open a bill and pick <b>Paid by</b>: Direct debit, Paid manually, PayPal, Cash or Other. It's optional. Bills you pay manually or in cash show an amber tag on the Now screen so you remember to pay them yourself.</p></details>
@@ -579,7 +604,7 @@ textarea.share{width:100%;min-height:160px;margin-top:10px;font:12.5px/1.5 ui-mo
 <script>
 (function(){
 "use strict";
-var VERSION="2.1.0";
+var VERSION="2.3.0";
 var LS="tally:v1";
 
 /* ---------- reference data ---------- */
@@ -627,7 +652,7 @@ function lsSet(k,v){try{localStorage.setItem(k,v);return true;}catch(e){return f
 
 /* ---------- state ---------- */
 function blankCycle(){return {key:"",paid:{},skipped:{},balance:"",balanceAt:0,received:{},due:{},jointBal:""};}
-function blank(){return {app:"tally",v:1,settings:{name:"",income:0,payday:15,big:150,bigMode:"auto",theme:"dark",currency:"GBP",region:"ew",hideStart:false,joint:false,jointName:"Joint account",defAcct:"me"},people:[],bills:[],cycle:blankCycle(),meta:{lastExport:0,created:Date.now()}};}
+function blank(){return {app:"tally",v:1,settings:{name:"",income:0,payday:15,big:150,bigMode:"auto",theme:"dark",currency:"GBP",region:"ew",hideStart:false,joint:false,jointName:"Joint account",defAcct:"me",splitMode:"equal"},people:[],bills:[],cycle:blankCycle(),meta:{lastExport:0,created:Date.now()}};}
 
 function cleanBill(b){
   if(!b||typeof b!=="object") return null;
@@ -645,7 +670,7 @@ function cleanPerson(p,i){
   if(!p||typeof p!=="object") return null;
   return {id:String(p.id||uid("p")),name:String(p.name||"Person").slice(0,40),color:/^#[0-9a-f]{6}$/i.test(p.color||"")?p.color:PCOLORS[i%PCOLORS.length],
     payRule:p.payRule==="day"?"day":"lastFri",payDay:Math.min(31,Math.max(1,parseInt(p.payDay,10)||1)),
-    salary:Math.max(0,+p.salary||0),pension:(+p.pension>=0&&+p.pension<=100)?+p.pension:5};
+    salary:Math.max(0,+p.salary||0),pension:(+p.pension>=0&&+p.pension<=100)?+p.pension:5,income:Math.max(0,r2(+p.income||0))};
 }
 function normalise(d){
   var s=blank(); d=d||{};
@@ -662,6 +687,8 @@ function normalise(d){
   s.settings.joint=!!st.joint||oldMode==="joint";
   s.settings.jointName=String(st.jointName||"Joint account").slice(0,30);
   s.settings.defAcct=String(st.defAcct||"me");
+  s.settings.splitMode=st.splitMode==="income"?"income":"equal";
+  s.settings.startDone={}; Object.keys(obj(st.startDone)).forEach(function(k){if(st.startDone[k])s.settings.startDone[k]=true;});
   s.settings.theme=["dark","light","auto"].indexOf(st.theme)>=0?st.theme:"dark";
   s.people=(Array.isArray(d.people)?d.people:[]).map(cleanPerson).filter(Boolean);
   var ids={}; s.people.forEach(function(p){ids[p.id]=1;});
@@ -787,6 +814,14 @@ function live(){return S.bills.filter(function(b){return active(b)&&!S.cycle.ski
 function perMonth(b){return b.amount/(b.every||1);}
 var MONTHS=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 function repeatsText(b){if(!b.every||b.every===1)return "";var ms=[];for(var i=0;i<12;i+=b.every)ms.push(MONTHS[(b.from+i)%12]);return b.every===12?"Yearly · "+ms[0]:"Every "+b.every+" months · "+ms.join(", ");}
+// Monthly take-home used for splitting by income: yours from Settings; theirs as typed, or estimated from salary
+function incomeOf(id){
+  if(id==="me") return +S.settings.income||0;
+  var p=person(id); if(!p) return 0;
+  if(+p.income>0) return +p.income;
+  var th=takeHome(p); return th?th.net/12:0;
+}
+function byIncome(){return S.settings.splitMode==="income";}
 function shares(b){
   var ids=(b.split||[]).filter(function(id){return person(id);});
   if(!ids.length) return {me:1};
@@ -794,6 +829,10 @@ function shares(b){
   if(b.custom){var tot=0;ids.forEach(function(id){var v=Math.max(0,+b.custom[id]||0);out[id]=v/100;tot+=v;});
     if(tot>100){ids.forEach(function(id){out[id]=out[id]*100/tot;});tot=100;}
     out.me=Math.max(0,1-tot/100);return out;}
+  if(byIncome()){
+    var w={me:incomeOf("me")},tot=w.me; ids.forEach(function(id){w[id]=incomeOf(id);tot+=w[id];});
+    if(tot>0&&ids.every(function(id){return w[id]>0;})&&w.me>0){out.me=w.me/tot;ids.forEach(function(id){out[id]=w[id]/tot;});return out;}
+  }
   var n=ids.length+1; out.me=1/n; ids.forEach(function(id){out[id]=1/n;}); return out;
 }
 function calc(){
@@ -864,7 +903,7 @@ function snap(){var c=clone({paid:S.cycle.paid,skipped:S.cycle.skipped});return 
 var deferredInstall=null;
 window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();deferredInstall=e;if(S)render();else renderInstall();});
 window.addEventListener("appinstalled",function(){deferredInstall=null;toast("Tally is on your Home Screen 🎉");render();});
-function installed(){return (window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||window.navigator.standalone===true;}
+function installed(){var mm=function(q){return window.matchMedia&&matchMedia(q).matches;};return mm("(display-mode: standalone)")||mm("(display-mode: fullscreen)")||mm("(display-mode: minimal-ui)")||window.navigator.standalone===true;}
 function platform(){var u=navigator.userAgent||"";if(/iPhone|iPad|iPod/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1))return /CriOS|FxiOS|EdgiOS/.test(u)?"ios-other":"ios";if(/Android/.test(u))return "android";return "desktop";}
 var SHARE_ICO='<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M8 7l4-4 4 4"/><path d="M5 11v9h14v-9"/></svg>';
 function installHTML(){
@@ -901,20 +940,25 @@ function render(){
 
 /* Now */
 function renderStart(){
+  var man=S.settings.startDone||{};   // steps people ticked off themselves (e.g. if Tally can't tell it's on the Home Screen)
   var steps=[
-    {t:"Add Tally to your Home Screen",done:installed(),go:"install",hide:platform()==="desktop"},
-    {t:"Add your bills",done:S.bills.length>0,go:"bills"},
-    {t:"Set your take-home pay",done:S.settings.income>0,go:"settings"},
-    {t:"Add anyone who chips in",done:S.people.length>0,go:"people",opt:true},
-    {t:"Type in your bank balance",done:num(S.cycle.balance)!==null,go:"bal"},
-    {t:"Export a backup",done:S.meta.lastExport>0,go:"settings",opt:true}];
+    {k:"install",t:"Add Tally to your Home Screen",done:installed(),go:"install",hide:platform()==="desktop"},
+    {k:"bills",t:"Add your bills",done:S.bills.length>0,go:"bills"},
+    {k:"income",t:"Set your take-home pay",done:S.settings.income>0,go:"settings"},
+    {k:"people",t:"Add anyone who chips in",done:S.people.length>0,go:"people",opt:true},
+    {k:"balance",t:"Type in your bank balance",done:num(S.cycle.balance)!==null,go:"bal"},
+    {k:"backup",t:"Export a backup",done:S.meta.lastExport>0,go:"settings",opt:true}];
   steps=steps.filter(function(x){return !x.hide;});
+  steps.forEach(function(x){if(man[x.k])x.done=true;});
+  var nd=steps.filter(function(x){return x.done;}).length;
+  $("startSum").textContent=nd+" of "+steps.length+" done";
   var left=steps.filter(function(x){return !x.done&&!x.opt;}).length;
   // once the essentials are done, retire the card for good (it shouldn't come back when the balance clears on payday)
   if(left===0&&!S.settings.hideStart){S.settings.hideStart=true;save();}
   $("startCard").hidden=S.settings.hideStart;
   $("startInstall").innerHTML=installed()?"":installHTML(); $("startInstall").hidden=installed()||!$("startInstall").innerHTML;
-  $("startSteps").innerHTML=steps.map(function(x,i){return '<button type="button" class="step'+(x.done?" done":"")+'" data-go="'+x.go+'"><i>'+(x.done?"✓":i+1)+'</i>'+x.t+(x.opt?' <small>optional</small>':'')+'</button>';}).join("");
+  $("startInstall").hidden=$("startInstall").hidden||!!man.install;
+  $("startSteps").innerHTML=steps.map(function(x,i){return '<div role="button" tabindex="0" class="step'+(x.done?" done":"")+'" data-go="'+x.go+'"><span class="tick" data-tick="'+x.k+'" role="checkbox" aria-checked="'+x.done+'" aria-label="Mark '+esc(x.t)+' done"><i>'+(x.done?"✓":i+1)+'</i></span><span class="st">'+x.t+'</span>'+(x.opt?' <small>optional</small>':'')+'</div>';}).join("");
 }
 function flowRow(f,compact){
   var t=flowText(f), A=who(f.from), got=f.owes<0.005;
@@ -1127,6 +1171,32 @@ function personText(p,k){
   });
   return lines.join("\n");
 }
+function splitPcts(){
+  var ids=["me"].concat(S.people.map(function(p){return p.id;})), w={}, tot=0;
+  ids.forEach(function(id){w[id]=incomeOf(id);tot+=w[id];});
+  return {ids:ids,w:w,tot:tot,ok:tot>0&&ids.every(function(id){return w[id]>0;})};
+}
+function renderSplit(){
+  var inc=byIncome(), sp=splitPcts();
+  document.querySelectorAll("[data-split]").forEach(function(b){b.classList.toggle("on",b.getAttribute("data-split")===S.settings.splitMode);});
+  var col=function(id){return id==="me"?ME_COLOR:person(id).color;}, nm=function(id){return id==="me"?(S.settings.name||"You"):person(id).name;};
+  $("splitSum").textContent=!inc?"Equally":sp.ok?"By income · "+sp.ids.map(function(id){return nm(id)+" "+Math.round(sp.w[id]/sp.tot*100)+"%";}).join(" · "):"By income · add everyone's take-home";
+  if(!inc){$("splitBody").innerHTML="";return;}
+  var ae=document.activeElement; if(ae&&ae.closest&&ae.closest("#splitBody")) {paintSplitBar(sp,col,nm);return;}
+  $("splitBody").innerHTML='<div class="inc">'+sp.ids.map(function(id){
+      var p=id==="me"?null:person(id), est=p&&!(+p.income>0)&&takeHome(p);
+      return '<div class="incrow"><span class="who2">'+av(nm(id),col(id))+'<span>'+esc(nm(id))+(id==="me"?' (you)':'')+'<small>'+(id==="me"?"from Settings":est?"estimated from salary":"take-home a month")+'</small></span></span>'
+        +'<label class="field"><span class="cs">£</span><input type="number" inputmode="decimal" min="0" step="0.01" data-inc="'+id+'" value="'+(id==="me"?(S.settings.income||""):(+p.income>0?p.income:(est?r2(est.net/12):"")))+'" placeholder="0.00"></label></div>';
+    }).join("")+'</div><div class="incbar" id="incBar"></div><p class="hint" id="incNote"></p>';
+  paintSplitBar(sp,col,nm);
+}
+function paintSplitBar(sp,col,nm){
+  var bar=$("incBar"),note=$("incNote"); if(!bar) return;
+  if(!sp.ok){bar.innerHTML="";note.innerHTML="Add a take-home for everyone and Tally works out the split. Until then, shared bills split equally.";return;}
+  bar.innerHTML=sp.ids.map(function(id){return '<i style="flex-grow:'+sp.w[id]+';background:'+col(id)+'"></i>';}).join("");
+  note.innerHTML=sp.ids.map(function(id){return '<b>'+esc(nm(id))+'</b> pays '+Math.round(sp.w[id]/sp.tot*100)+'%';}).join(" · ")+' of each shared bill.'
+    +(S.people.length>1?' A bill shared by only some people splits between them in the same proportions.':'');
+}
 function renderAccounts(k){
   var counts={}; S.bills.forEach(function(b){var a=acctOf(b);counts[a]=(counts[a]||0)+1;});
   var names=Object.keys(counts).map(function(a){return acctName(a)+" ("+counts[a]+")";});
@@ -1160,7 +1230,7 @@ function meCard(k){
     +'</section>';
 }
 function renderPeople(k,now){
-  renderAccounts(k);
+  renderSplit(); renderAccounts(k);
   $("peopleTot").innerHTML=S.people.length?(S.people.length+" "+(S.people.length===1?"person":"people")+" sharing · they cover <b class=\"num\">"+gbp(k.others)+"</b> a month"):"Just you for now";
   var ae=document.activeElement; if(ae&&ae.closest&&ae.closest("#peopleList")&&ae.tagName!=="BUTTON") {paintPeopleLive(k);return;}
   $("peopleList").innerHTML=meCard(k)+S.people.map(function(p){
@@ -1170,6 +1240,7 @@ function renderPeople(k,now){
       +'<div class="colors">'+PCOLORS.map(function(c){return '<button type="button" data-color="'+c+'" class="'+(c===p.color?"on":"")+'" style="background:'+c+'" aria-label="Colour"></button>';}).join("")+'</div>'
       +'<div class="prow2"><label class="field" style="flex:1 1 220px"><span>Usually pays</span><select data-pf="payRule"><option value="lastFri"'+(p.payRule==="lastFri"?" selected":"")+'>Last Friday</option><option value="day"'+(p.payRule==="day"?" selected":"")+'>Set day</option></select></label>'
       +(p.payRule==="day"?'<label class="field" style="width:110px"><span>Day</span><input type="number" inputmode="numeric" min="1" max="31" data-pf="payDay" value="'+p.payDay+'"></label>':'')+'</div>'
+      +(byIncome()?'<div class="prow2"><label class="field" style="flex:1 1 100%"><span>Take-home '+SYM()+'/month</span><input type="number" inputmode="decimal" min="0" step="0.01" data-pf="income" value="'+(+p.income>0?p.income:"")+'" placeholder="'+(takeHome(p)?"≈ "+r2(takeHome(p).net/12)+" estimated":"for splitting by income")+'"></label></div>':'')
       +fl.filter(function(f){return f.from!=="me";}).map(flowBlock).join("")
       +(fl.some(function(f){return f.from==="me";})?'<div class="pnote">You send '+esc(p.name)+' money for bills from their account — see your card above.</div>':'')
       +(x.bills.length?billTable(x.bills,p.name,x.share)
@@ -1337,6 +1408,7 @@ plist.addEventListener("input",function(e){
   var f=t.getAttribute("data-pf");
   if(f==="name"){p.name=t.value.slice(0,40);var a=t.parentNode.querySelector(".av");if(a)a.textContent=initial(p.name);}
   else if(f==="salary"){p.salary=Math.max(0,num(t.value)||0);}
+  else if(f==="income"){p.income=r2(Math.max(0,num(t.value)||0));}
   else if(f==="pension"){var v=num(t.value);if(v===null||v<0||v>100)return;p.pension=v;}
   else return;
   save(); paintPeopleLive(calc());
@@ -1350,6 +1422,7 @@ plist.addEventListener("change",function(e){
   if(f==="payRule"){p.payRule=t.value;clearDue();}
   else if(f==="payDay"){var d=parseInt(t.value,10);if(d>=1&&d<=31){p.payDay=d;clearDue();}}
   else if(f==="name"){if(!p.name.trim())p.name="Person";}
+  else if(f==="income"||f==="salary"||f==="pension"){}
   else return;
   save(); t.blur(); render();
 });
@@ -1366,6 +1439,13 @@ plist.addEventListener("click",function(e){
     [S.cycle.received,S.cycle.due].forEach(function(m){Object.keys(m).forEach(function(k){if(k.split(">").indexOf(p.id)>=0)delete m[k];});});
     if(S.settings.defAcct===p.id)S.settings.defAcct="me"; commit(); toast("Removed "+p.name,function(){S=before;commit();});}
 });
+document.querySelectorAll("[data-split]").forEach(function(b){b.addEventListener("click",function(){S.settings.splitMode=b.getAttribute("data-split");commit();
+  if(byIncome()&&!splitPcts().ok)toast("Add everyone's take-home to split by income");});});
+$("splitBody").addEventListener("input",function(e){var t=e.target,id=t.getAttribute("data-inc");if(!id)return;var v=Math.max(0,num(t.value)||0);
+  if(id==="me")S.settings.income=r2(v);else{var p=person(id);if(!p)return;p.income=r2(v);}
+  save(); var sp=splitPcts(); paintSplitBar(sp,function(i){return i==="me"?ME_COLOR:person(i).color;},function(i){return i==="me"?(S.settings.name||"You"):person(i).name;});
+  $("splitSum").textContent=sp.ok?"By income · "+sp.ids.map(function(i){return (i==="me"?(S.settings.name||"You"):person(i).name)+" "+Math.round(sp.w[i]/sp.tot*100)+"%";}).join(" · "):"By income · add everyone's take-home";});
+$("splitBody").addEventListener("focusout",function(){setTimeout(function(){var a=document.activeElement;if(!a||!a.closest||!a.closest("#splitBody"))render();},0);});
 $("hasJoint").addEventListener("change",function(e){S.settings.joint=e.target.checked;if(!S.settings.joint&&S.settings.defAcct==="joint")S.settings.defAcct="me";commit();
   if(S.settings.joint)toast("Joint account added — set bills to come out of it in Bills");});
 $("jointNameIn").addEventListener("change",function(e){S.settings.jointName=e.target.value.trim().slice(0,30)||"Joint account";commit();});
@@ -1451,22 +1531,39 @@ $("fileIn").addEventListener("change",function(e){
   r.readAsText(f);
 });
 
-$("startSteps").addEventListener("click",function(e){var b=e.target.closest("[data-go]");if(!b)return;var g=b.getAttribute("data-go");
+$("startSteps").addEventListener("click",function(e){
+  var tk=e.target.closest("[data-tick]");
+  if(tk){var key=tk.getAttribute("data-tick");S.settings.startDone=S.settings.startDone||{};if(S.settings.startDone[key])delete S.settings.startDone[key];else S.settings.startDone[key]=true;save();renderStart();return;}
+  var b=e.target.closest("[data-go]");if(!b)return;var g=b.getAttribute("data-go");
   if(g==="bal"){$("bal").focus();return;}
   if(g==="install"){var si=$("startInstall");si.hidden=false;si.scrollIntoView({block:"center",behavior:"smooth"});if(deferredInstall)si.querySelector("[data-install]").click();return;} setTab(g); if(g==="bills"&&!S.bills.length)$("addBill").click();});
-$("startHide").addEventListener("click",function(){S.settings.hideStart=true;commit();});
+$("startHide").addEventListener("click",function(){S.settings.hideStart=true;commit();toast("Getting started hidden",function(){S.settings.hideStart=false;commit();});});
+$("startCard").addEventListener("toggle",function(){lsSet("tally:startOpen",$("startCard").open?"1":"0");});
+if(lsGet("tally:startOpen")==="0") $("startCard").open=false;
 
 // Welcome
 $("wStart").addEventListener("click",function(){
   S=blank(); S.settings.name=($("wName").value||"").trim().slice(0,40)||"You"; S.settings.income=Math.max(0,num($("wIncome").value)||0);
   var d=parseInt($("wPayday").value,10); if(d>=1&&d<=28) S.settings.payday=d;
   S.settings.currency=$("wCur").value||"GBP"; S.settings.region=$("wReg").value||"ew"; var wm=$("wMode").value||"mine"; if(wm==="joint"){S.settings.joint=true;S.settings.defAcct="joint";}
+  var pn=($("wPartner").value||"").trim().slice(0,40);
+  if(pn){S.people.push({id:uid("p"),name:pn,color:PCOLORS[0],payRule:"lastFri",payDay:1,salary:0,pension:5,income:r2(Math.max(0,num($("wPInc").value)||0))});
+    S.settings.splitMode=$("wSplit").value==="income"?"income":"equal";}
   rollCycle(); commit();
   if(wm==="send"){setTab("people");toast("Add them here, then choose which bills come out of their account");}
   else {setTab("bills");toast("Welcome! Add your first bill");}
 });
 fillSelect($("wCur"),CURRENCIES,"GBP"); fillSelect($("wReg"),REGIONS,"ew");
 $("wCur").addEventListener("change",function(){var c=$("wCur").value;document.querySelectorAll("#welcome .cs").forEach(function(e){e.textContent=(0).toLocaleString("en-GB",{style:"currency",currency:c,maximumFractionDigits:0}).replace(/[\d\s.,]/g,"");});});
+function wSplitUI(){
+  var has=!!($("wPartner").value||"").trim(), inc=$("wSplit").value==="income";
+  $("wSplitBox").hidden=!has; $("wPIncRow").hidden=!(has&&inc);
+  var me=num($("wIncome").value)||0, them=num($("wPInc").value)||0, n=$("wSplitNote");
+  if(has&&inc&&me>0&&them>0){var pm=Math.round(me/(me+them)*100);n.hidden=false;n.innerHTML="You'd pay <b>"+pm+"%</b> and "+esc($("wPartner").value.trim())+" <b>"+(100-pm)+"%</b> of each shared bill. For example, on a "+gbp(100)+" bill you pay <b>"+gbp(me/(me+them)*100)+"</b>.";}
+  else if(has&&inc){n.hidden=false;n.textContent="Add both take-home amounts to see the split.";}
+  else n.hidden=true;
+}
+["wPartner","wSplit","wIncome","wPInc"].forEach(function(id){$(id).addEventListener("input",wSplitUI);$(id).addEventListener("change",wSplitUI);});
 $("wSample").addEventListener("click",function(){
   S=blank(); S.settings.name="You"; S.settings.income=2400; S.settings.payday=25;
   S.people=[{id:"p_sam",name:"Sam",color:PCOLORS[1],payRule:"lastFri",payDay:1,salary:28000,pension:5},{id:"p_alex",name:"Alex",color:PCOLORS[2],payRule:"day",payDay:28,salary:0,pension:5}];
